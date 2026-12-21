@@ -42,7 +42,7 @@ input{background:#1d2a38;color:var(--tx);border:1px solid #38506a;border-radius:
 <h2>Controls</h2><ul><li><b>Left-drag</b> to box-select your units; click one to select it</li><li><b>Right-click</b> to move, or to attack an enemy you are at war with</li><li><b>Wheel</b> zooms. <b>Arrow keys</b>, middle-drag or the minimap pan</li><li><b>B</b> build a base, <b>1–6</b> recruit, <b>A</b> select all, <b>D</b> detonate torpedoes, <b>P</b> pause</li></ul>
 <h2>Bases and units</h2><ul><li><b>Barracks</b> make soldiers and tanks, <b>Airbases</b> make drones and torpedoes, <b>HIMARS Bases</b> make artillery and rocket launchers</li><li><b>SAM Sites</b> shoot down drones, torpedoes and shells</li><li>Build bases inside your own territory</li></ul>
 <h2>Money &amp; Cash</h2><ul><li>Press <b>M</b> to open the market. Build <b>Iron, Gold, Emerald, Diamond and Ruby mines</b> (2 of each), then sell what they dig up</li><li>Ruby is the most valuable at <b>2000g</b> each. You can also buy resources, at a 30% premium</li><li>In multiplayer you can send trade offers to other players, who accept or decline</li><li><b>Trade with other nations</b>: sell them your resources for their gold, or buy theirs. Their prices drift, and allies give better deals. No trading while at war</li></ul>
-<h2>Winning land</h2><ul><li>Park soldiers or tanks beside an enemy town with no defenders to capture it, and the land around it flips</li></ul>
+<h2>Winning land</h2><ul><li>Armies cannot enter another nation's land unless you are at war with it or allied. Units caught inside after peace is made walk home</li><li>Park soldiers or tanks beside an enemy town with no defenders to capture it, and the land around it flips</li></ul>
 <h2>Diplomacy</h2><ul><li>Declare war, ask for peace, form alliances and send gifts</li><li>Roseariea and Kempston are bound by a permanent alliance</li><li>If an ally is attacked, you choose whether to help</li><li>Name your alliances, and ask allies to join your wars</li></ul>
 <h2>Multiplayer</h2><ul><li>Host or join a room with a code to play a friend online</li></ul>
 </div><div id="rt"><div id="modes"></div><div id="lobby"></div><div id="cards"></div></div></div></div>
@@ -167,6 +167,19 @@ let tr='';if(tpn!==undefined){const w=war(tpn,P),al=ally(tpn,P);tr=`<div class=f
 setH(e,`<b>Money &amp; Cash</b><button style="float:right" onclick="tgm()">×</button><div style="color:var(--mu);margin:4px 0">Gold ${gd}. Your mines are worth about ${inc.toFixed(1)} gold/s if you sell what they dig up.</div>`+tr+`<div class=fr><b>World market</b> <small style="color:var(--mu)">fixed prices, buying costs 30% more</small></div>`+
 RS.map((d,k)=>`<div class=fr><span class=dot style="background:${d.c}"></span><b>${d.n}</b> × ${st[k].toFixed(1)} · sells for ${d.p}g<div class=b><button onclick="mcAct('sell',${k},1)">Sell 1</button><button onclick="mcAct('sell',${k},'all')">Sell all (${Math.floor(st[k])*d.p}g)</button><button onclick="mcAct('buy',${k},1)">Buy 1 (${Math.ceil(d.p*1.3)}g)</button></div></div>`).join('')+
 `<div class=fr><b>Build a mine</b> <small style="color:var(--mu)">max 2 of each type</small></div>`+RS.map((d,k)=>{const n=mine.filter(m=>m.k===k).length;return`<button class=bt onclick="mcAct('mine',${k})" style="${gd<d.mc||n>=2?'opacity:.55':''}"><span class=dot style="background:${d.c}"></span><b>${d.n} mine</b> · ${d.mc}g (${n}/2)<small>Digs about 1 ${d.n.toLowerCase()} every ${Math.round(1/d.r)}s, worth ${d.p}g each.</small></button>`}).join(''))}
+/* closed borders: units may only enter land owned by a nation they are at war with, allied to, or by nobody */
+const terrAt=(x,y)=>{const c=(y/CS|0)*GW+(x/CS|0);return c>=0&&c<GW*GH?own[c]:-1};
+const closed=(f,x,y)=>{const o=terrAt(x,y);return o>=0&&o!==f&&!war(f,o)&&!ally(f,o)};
+/* route-finding: armies walk around land they are not allowed to enter */
+const PG=8,PW=Math.ceil(WW/PG),PH=Math.ceil(WH/PG),PC=new Map(),PBc={};let PIN;
+function getPath(u,gx,gy){if(!PIN){PIN=new Uint8Array(PW*PH);for(let j=0;j<PH;j++)for(let i=0;i<PW;i++)PIN[j*PW+i]=pip(POLY,(i+.5)*PG,(j+.5)*PG)?1:0}
+const f=u.f,air=u.t===3,ix=(i,j)=>j*PW+i,cl=(v,m)=>Math.max(0,Math.min(m,v)),si=cl(u.x/PG|0,PW-1),sj=cl(u.y/PG|0,PH-1),gi=cl(gx/PG|0,PW-1),gj=cl(gy/PG|0,PH-1),key=f+'|'+air+'|'+si+','+sj+'|'+gi+','+gj,hit=PC.get(key);
+if(hit&&G.t-hit.t<20)return hit.wp.slice();
+pb=PBc[f]&&G.t-PBc[f].t<20?PBc[f]:(PBc[f]={t:G.t,a:new Uint8Array(PW*PH)}),cb=(i,j)=>{const k=ix(i,j);if(!pb.a[k]){let c=false;for(let p=-3;p<=3&&!c;p+=2)for(let q=-3;q<=3;q+=2)if(closed(f,(i+.5)*PG+p,(j+.5)*PG+q)){c=true;break}pb.a[k]=c?2:1}return pb.a[k]===2},blocked=(i,j)=>i<0||j<0||i>=PW||j>=PH||(!air&&!PIN[ix(i,j)])||cb(i,j),gs=new Float32Array(PW*PH).fill(1e9),par=new Int32Array(PW*PH).fill(-1),open=[[0,si,sj]];gs[ix(si,sj)]=0;let end=-1,n=0;
+while(open.length&&n++<7000){let bi=0;for(let q=1;q<open.length;q++)if(open[q][0]<open[bi][0])bi=q;const[,ci,cj]=open.splice(bi,1)[0];if(ci===gi&&cj===gj){end=ix(ci,cj);break}
+for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=PW||nj>=PH||(blocked(ni,nj)&&!(ni===gi&&nj===gj))||(di&&dj&&(blocked(ci+di,cj)||blocked(ci,cj+dj))))continue;const c=gs[ix(ci,cj)]+(di&&dj?1.41:1);if(c<gs[ix(ni,nj)]){gs[ix(ni,nj)]=c;par[ix(ni,nj)]=ix(ci,cj);open.push([c+Math.hypot(gi-ni,gj-nj),ni,nj])}}}
+let wp=null;if(end>=0){wp=[];for(let k=end;k>=0;k=par[k])wp.push({x:(k%PW+.5)*PG,y:((k/PW|0)+.5)*PG});wp.reverse();wp.shift()}
+PC.set(key,{t:G.t,wp:wp||[]});if(PC.size>400)PC.clear();return wp||[]}
 /* combat */
 const mul=(u,v)=>v.t===1&&u.t===0?.45:v.t===3&&u.t===0?.7:v.t===1&&u.t===3?1.4:v.t===0&&u.t===1?1.2:1;
 function boom(x,y,r,big){ev(['b',+x.toFixed(1),+y.toFixed(1),+r.toFixed(1),big?1:0]);const F2=G.fx;F2.push({k:'e',x,y,r:r*2.2,t:.55,T:.55});if(F2.length<450){for(let i=0;i<(big?6:2);i++)F2.push({k:'sm',x:x+(Math.random()-.5)*r,y:y+(Math.random()-.5)*r,vx:(Math.random()-.5)*3,vy:-Math.random()*3,r:r*.5,t:1.6,T:1.6});F2.push({k:'w',x,y,r:r*.45,t:25,T:25})}
@@ -182,14 +195,17 @@ else if(u.t===2)G.pj.push({f:u.f,x0:u.x,y0:u.y,x1:e.x+(Math.random()-.5)*8,y1:e.
 else G.pj.push({f:u.f,x0:u.x,y0:u.y,x1:e.x,y1:e.y,t:0,T:.5,d,r:7,arc:0,air:0})}
 function sim(dt){G.t+=dt;const U=G.u;
 for(const u of U){u.cd-=dt;u.ta-=dt;const S=T[u.t];
-if(u.ta<=0){u.ta=.3+Math.random()*.2;let b=null,bd=1e9;for(const v of U){if(v.hp<=0||v.f===u.f||!war(u.f,v.f)||(v.t===3&&(u.t===1||ar(u))))continue;const d=dist(u,v);if(d<bd){bd=d;b=v}}u.e=b;u.ed=bd}
+if(u.ta<=0){u.ta=.3+Math.random()*.2;let b=null,bd=1e9;for(const v of U){if(v.hp<=0||v.f===u.f||!war(u.f,v.f)||(v.t===3&&(u.t===1||ar(u))))continue;const d=dist(u,v);if(d<bd){bd=d;b=v}}u.e=b;u.ed=bd;if(u.t!==4&&closed(u.f,u.x,u.y)){const hm=G.towns.filter(t=>t.o===u.f).sort((a,c)=>dist(u,a)-dist(u,c))[0];if(hm&&!(u.o&&!closed(u.f,u.o.x,u.o.y))){u.o={x:hm.x,y:hm.y};u.at=null}}}
 if(u.at&&(u.at.hp<=0||!war(u.f,u.at.f)))u.at=null;
 const e=u.at||(u.e&&u.e.hp>0?u.e:null),ed=e?dist(u,e):1e9;
 if(u.t===4){const tg=u.at||u.o||(u.f!==P&&e&&ed<110?e:null);if(tg){const d=dist(u,tg);if(d>.5){u.x+=(tg.x-u.x)/d*S.sp*dt;u.y+=(tg.y-u.y)/d*S.sp*dt;u.a=Math.atan2(tg.y-u.y,tg.x-u.x);if(Math.random()<.6&&G.fx.length<450)G.fx.push({k:'sm',x:u.x,y:u.y,vx:0,vy:0,r:1.6,t:.7,T:.7})}else if(tg===u.o)u.o=null}
 if(e&&ed<3.2)blast(u);else{for(const t of G.towns)if(war(u.f,t.o)&&Math.hypot(t.x-u.x,t.y-u.y)<3){blast(u);break}if(u.hp>0)for(const b of G.bases)if(war(u.f,b.f)&&Math.hypot(b.x-u.x,b.y-u.y)<4){blast(u);break}}continue}
 if(e&&ed<=S.r&&u.cd<=0&&!(ar(u)&&ed<14)){u.cd=S.cd;fire(u,e)}
 let tg=null,hold=false;if(u.at){tg=e;hold=ed<S.r*.85}else if(u.o)tg=u.o;else if(e&&!ar(u)&&ed<(u.t===3?70:38)){tg=e;hold=ed<S.r*.8}
-if(tg&&!hold){const d=Math.hypot(tg.x-u.x,tg.y-u.y);if(d<1.5){if(tg===u.o)u.o=null}else{const nx=u.x+(tg.x-u.x)/d*S.sp*dt,ny=u.y+(tg.y-u.y)/d*S.sp*dt;if(u.t===3?(nx>0&&ny>0&&nx<WW&&ny<WH):pip(POLY,nx,ny)){u.x=nx;u.y=ny;if(!(e&&ed<=S.r))u.a=Math.atan2(tg.y-u.y,tg.x-u.x)}else if(tg===u.o)u.o=null}}}
+const gl=tg===u.o;if(gl&&tg){if(u.pk!==tg||G.t-(u.pt||0)>8){u.pk=tg;u.pt=G.t;u.wp=getPath(u,tg.x,tg.y)}while(u.wp&&u.wp.length&&Math.hypot(u.wp[0].x-u.x,u.wp[0].y-u.y)<3)u.wp.shift();if(u.wp&&u.wp.length>1)tg={x:u.wp[0].x,y:u.wp[0].y}}
+if(tg&&!hold){const d=Math.hypot(tg.x-u.x,tg.y-u.y);if(d<1.5){if(gl)u.o=null}else{const nx=u.x+(tg.x-u.x)/d*S.sp*dt,ny=u.y+(tg.y-u.y)/d*S.sp*dt;const inb2=(x,y)=>u.t===3?(x>0&&y>0&&x<WW&&y<WH):pip(POLY,x,y),free=!closed(u.f,u.x,u.y);let mx=nx,my=ny,okm=inb2(nx,ny);
+if(okm&&free&&closed(u.f,nx,ny)){okm=false;if(inb2(nx,u.y)&&!closed(u.f,nx,u.y)){mx=nx;my=u.y;okm=true}else if(inb2(u.x,ny)&&!closed(u.f,u.x,ny)){mx=u.x;my=ny;okm=true}else if(isH(u.f)&&G.t-(G.bt||0)>8){G.bt=G.t;tell(u.f,`Your units cannot enter ${F[terrAt(nx,ny)].n} territory unless you are at war or allied.`)}}
+if(okm){u.x=mx;u.y=my;if(!(e&&ed<=S.r))u.a=Math.atan2(tg.y-u.y,tg.x-u.x)}else if(gl){if(u.wp&&u.wp.length){u.pt=-99;PC.clear();for(const k in PBc)delete PBc[k]}else u.o=null}}}}
 for(const p of G.pj){p.t+=dt;if(p.t>=p.T){splash(p.f,p.x1,p.y1,p.r,p.d,false);G.towns.forEach(t=>{if(war(p.f,t.o)&&Math.hypot(t.x-p.x1,t.y-p.y1)<p.r)t.p=Math.max(5,t.p-1.2)});boom(p.x1,p.y1,p.r*.6,p.r>8);p.done=1}}
 basesSim(dt);
 G.pj=G.pj.filter(p=>!p.done);G.u=U.filter(u=>u.hp>0);sel=sel.filter(u=>u.hp>0);
