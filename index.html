@@ -26,6 +26,7 @@ button:hover{background:#2a4058}button:disabled{opacity:.4;cursor:default}
 @media(max-width:820px){#ovm{flex-direction:column}#cards{max-height:none}#rt{width:100%}}
 .cd{display:flex;gap:14px;align-items:center;border:2px solid;border-radius:10px;padding:10px;cursor:pointer;background:#111a24;text-align:left}.cd:hover{background:#1a2736}
 input{background:#1d2a38;color:var(--tx);border:1px solid #38506a;border-radius:6px;padding:8px 10px;font:inherit}
+#mc{left:8px;top:calc(218px + env(safe-area-inset-top,0px));width:330px;max-height:calc(100vh - 330px);overflow:auto;display:none}
 #bp{left:8px;top:calc(218px + env(safe-area-inset-top,0px));width:292px;max-height:calc(100vh - 330px);overflow:auto;display:none}
 .bt{display:block;width:100%;text-align:left;margin:4px 0}.bt small{display:block;color:var(--mu);margin-top:2px;white-space:normal}.bt.on{border-color:var(--ac);background:#2a3b4e}
 #modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#lobby{max-width:720px;line-height:1.5}
@@ -33,13 +34,14 @@ input{background:#1d2a38;color:var(--tx);border:1px solid #38506a;border-radius:
 #tip{position:fixed;pointer-events:none;background:#000c;padding:3px 7px;border-radius:4px;font-size:12px;display:none}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hud" class="pn"></div><div id="pw" class="pn"></div><div id="toast" class="pn"></div><div id="dip" class="pn"></div><div id="lg" class="pn"></div><div id="bp" class="pn"></div>
+<div id="hud" class="pn"></div><div id="pw" class="pn"></div><div id="toast" class="pn"></div><div id="dip" class="pn"></div><div id="lg" class="pn"></div><div id="bp" class="pn"></div><div id="mc" class="pn"></div>
 <canvas id="mm" class="pn" width="260" height="129"></canvas><div id="bar" class="pn"></div><div id="tip"></div>
 <div id="ov"><h1 style="margin:0;letter-spacing:2px;text-align:center">HOMELANDS II – THE BEDFORDSHIRE WARS</h1>
 <div id="ovm"><div id="ins">
 <h2>Your goal</h2><ul><li>Pick a nation and conquer every rival, or outlast them. Build up first, make friends, then choose your wars.</li></ul>
 <h2>Controls</h2><ul><li><b>Left-drag</b> to box-select your units; click one to select it</li><li><b>Right-click</b> to move, or to attack an enemy you are at war with</li><li><b>Wheel</b> zooms. <b>Arrow keys</b>, middle-drag or the minimap pan</li><li><b>B</b> build a base, <b>1–6</b> recruit, <b>A</b> select all, <b>D</b> detonate torpedoes, <b>P</b> pause</li></ul>
 <h2>Bases and units</h2><ul><li><b>Barracks</b> make soldiers and tanks, <b>Airbases</b> make drones and torpedoes, <b>HIMARS Bases</b> make artillery and rocket launchers</li><li><b>SAM Sites</b> shoot down drones, torpedoes and shells</li><li>Build bases inside your own territory</li></ul>
+<h2>Money &amp; Cash</h2><ul><li>Press <b>M</b> to open the market. Build <b>Iron, Gold, Emerald, Diamond and Ruby mines</b> (2 of each), then sell what they dig up</li><li>Ruby is the most valuable at <b>2000g</b> each. You can also buy resources, at a 30% premium</li></ul>
 <h2>Winning land</h2><ul><li>Park soldiers or tanks beside an enemy town with no defenders to capture it, and the land around it flips</li></ul>
 <h2>Diplomacy</h2><ul><li>Declare war, ask for peace, form alliances and send gifts</li><li>Roseariea and Kempston are bound by a permanent alliance</li><li>If an ally is attacked, you choose whether to help</li><li>Name your alliances, and ask allies to join your wars</li></ul>
 <h2>Multiplayer</h2><ul><li>Host or join a room with a code to play a friend online</li></ul>
@@ -87,7 +89,7 @@ const NP={"0":[[44.8,46.9],[70.0,83.3],[119.7,124.6],[116.2,146.3],[138.6,168.0]
 let og,cells;
 function ogAt(x,y){for(const k in NP)if(pip(NP[k],x,y))return +k;return -1}
 function initOg(){og=new Int8Array(GW*GH).fill(-1);cells=F.map(()=>[]);for(let k=0;k<GW*GH;k++){const o=ogAt((k%GW+.5)*CS,((k/GW|0)+.5)*CS);og[k]=o;if(o>=0)cells[o].push(k)}nIn=cells.reduce((a,c)=>a+c.length,0)}
-function start(p,g){P=p;initOg();G={nid:0,bases:[],hum:g===undefined?[p]:[p,g],ov:{},ev:[],lv:0,offer:null,offerR:null,bd:0,t:0,gold:F.map((_,i)=>i===5?400:150),tech:F.map((_,i)=>i===5?2:0),rel:{},wt:{},op:F.map(()=>F.map(()=>(Math.random()-.5)*40)),towns:[],u:[],pj:[],fx:[],log:[],dead:F.map(_=>0),ct:0,ec:0,at:0,ad:0,lo:-99,an:{},hc:{}};
+function start(p,g){P=p;initOg();G={nid:0,bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),hum:g===undefined?[p]:[p,g],ov:{},ev:[],lv:0,offer:null,offerR:null,bd:0,t:0,gold:F.map((_,i)=>i===5?400:150),tech:F.map((_,i)=>i===5?2:0),rel:{},wt:{},op:F.map(()=>F.map(()=>(Math.random()-.5)*40)),towns:[],u:[],pj:[],fx:[],log:[],dead:F.map(_=>0),ct:0,ec:0,at:0,ad:0,lo:-99,an:{},hc:{}};
 F.forEach((f,i)=>{G.towns.push({x:f.x,y:f.y,g:i,o:i,cap:1,p:60,cp:0});let k=0,tr=0;while(k<(i===5?9:5)&&tr++<4000){const c=cells[i][Math.random()*cells[i].length|0],px=(c%GW+.5)*CS,py=((c/GW|0)+.5)*CS;if(G.towns.every(t=>Math.hypot(t.x-px,t.y-py)>Math.max(6,Math.min(22,Math.sqrt(cells[i].length*CS*CS/7))))){G.towns.push({x:px,y:py,g:i,o:i,p:20+Math.random()*25|0,cp:0});k++}}
 for(let n=0;n<(i===5?12:5);n++)spawn(i,i===5?[0,0,1,1,2,3][n%6]:n<3?0:n<4?1:2)});
 for(let a=0;a<7;a++)for(let b=a+1;b<7;b++)if(!isH(a)&&!isH(b)){if(Math.random()<.15){G.rel[K(a,b)]='ally';G.an[K(a,b)]=aname()}}
@@ -95,7 +97,7 @@ G.rel[K(3,5)]='ally';G.an[K(3,5)]='Roseariea–Kempston Union';G.hum.forEach(h=>
 enter('You lead '+nmc(P)+'. Press B to build bases, then recruit, make friends and choose your wars.')}
 function enter(msg){terr();$('ov').style.display='none';['hud','bar','mm'].forEach(i=>$(i).style.display='flex');$('pw').style.display='block';mm.style.display='block';
 cam.min=cam.z=Math.min(W/WW,H/WH)*.9;cam.x=WW/2;cam.y=WH/2;sel=[];buildBar();toast(msg,5000);last=performance.now();requestAnimationFrame(loop)}
-function buildBar(){$('bar').innerHTML=T.map((t,i)=>`<button id="rb${i}" onclick="rec(${i})">${t.n} [${i+1}] ${t.g}g</button>`).join('')+`<button id="bb" onclick="tgb()" style="border-color:var(--ac);color:var(--ac)">Build base [B]</button><button onclick="upgBtn()">Weapons Lv<span id=tl>0</span> (<span id=tc></span>)</button><button onclick="sel=units(P)">Select all [A]</button><button id=db onclick="detonate()" style="border-color:#e0302c;color:#ff9a8a">Detonate [D] (0)</button><button onclick="tg('dip')">Diplomacy</button><button onclick="tg('lg')">Log</button><button onclick="spd()">Speed x<span id=sp>1</span></button><button onclick="pz()">Pause [P]</button>`}
+function buildBar(){$('bar').innerHTML=T.map((t,i)=>`<button id="rb${i}" onclick="rec(${i})">${t.n} [${i+1}] ${t.g}g</button>`).join('')+`<button id="bb" onclick="tgb()" style="border-color:var(--ac);color:var(--ac)">Build base [B]</button><button onclick="tgm()" style="border-color:#f5c542;color:#f5c542">Money & Cash [M]</button><button onclick="upgBtn()">Weapons Lv<span id=tl>0</span> (<span id=tc></span>)</button><button onclick="sel=units(P)">Select all [A]</button><button id=db onclick="detonate()" style="border-color:#e0302c;color:#ff9a8a">Detonate [D] (0)</button><button onclick="tg('dip')">Diplomacy</button><button onclick="tg('lg')">Log</button><button onclick="spd()">Speed x<span id=sp>1</span></button><button onclick="pz()">Pause [P]</button>`}
 function spd(){if(NET.role==='sp')speed=speed%3+1}
 function pz(){if(NET.role!=='guest')paused=!paused}
 function tg(id){const e=$(id),o=e.style.display==='block';$('dip').style.display='none';$('lg').style.display='none';e.style.display=o?'none':'block';ui()}
@@ -107,7 +109,7 @@ const canRec=(f,t)=>G.bases.some(b=>b.f===f&&b.b>=1&&BT[b.k].u.includes(t));
 /* humans (and every HIMARS) must recruit at a finished base of the right kind; AI factions otherwise spawn from towns */
 function recruit(f,t){const c=T[t].g;if(!alive(f)||units(f).length>=100)return'army';let h=null;if(isH(f)||t===5){const cand=G.bases.filter(b=>b.f===f&&b.b>=1&&BT[b.k].u.includes(t));if(!cand.length)return'base';h=cand[Math.random()*cand.length|0]}if(G.gold[f]<c)return'gold';G.gold[f]-=c;spawn(f,t,h);return true}
 const an=n=>(/^[AEIOU]/i.test(n)?'an ':'a ')+n;
-const recMsg=(r,t)=>r==='gold'?`You need ${T[t].g} gold for ${an(T[t].n)}.`:r==='army'?'Army limit reached (70 units).':`You need a finished ${BT.filter(d=>d.u.includes(t)).map(d=>d.n).join(' or ')} to recruit ${an(T[t].n)}. Press B to build one.`;
+const recMsg=(r,t)=>r==='gold'?`You need ${T[t].g} gold for ${an(T[t].n)}.`:r==='army'?'Army limit reached (100 units).':`You need a finished ${BT.filter(d=>d.u.includes(t)).map(d=>d.n).join(' or ')} to recruit ${an(T[t].n)}. Press B to build one.`;
 function rec(t){if(NET.role==='guest'){send({k:'rec',t});return}const r=recruit(P,t);if(r!==true)toast(recMsg(r,t))}
 function upgBtn(){if(NET.role==='guest')send({k:'upg'});else upg(P)}
 function upg(f){const c=80*(G.tech[f]+1);if(G.gold[f]<c||G.tech[f]>=6)return;G.gold[f]-=c;G.tech[f]++}
@@ -117,7 +119,7 @@ if(!(x>=0&&y>=0&&x<WW&&y<WH))return'Out of bounds.';const c=(y/CS|0)*GW+(x/CS|0)
 if(G.bases.some(b=>Math.hypot(b.x-x,b.y-y)<13))return'Too close to another base.';if(G.towns.some(t=>Math.hypot(t.x-x,t.y-y)<7))return'Too close to a town.';
 if(G.u.some(u=>u.hp>0&&u.f!==f&&war(f,u.f)&&Math.hypot(u.x-x,u.y-y)<20))return'Enemy units are too close.';return null}
 function placeBase(f,k,x,y){const er=baseErr(f,k,x,y);if(er)return er;const d=BT[k];G.gold[f]-=d.g;G.bases.push({id:++G.nid,f,k,x,y,hp:d.hp,mh:d.hp,b:0,cd:0});return null}
-function chkBases(){G.bases=G.bases.filter(b=>{if(own[(b.y/CS|0)*GW+(b.x/CS|0)]===b.f)return true;note(`${nmc(b.f)} lost ${an(BT[b.k].n)} when its land was captured.`,[b.f]);boom(b.x,b.y,6,false);return false})}
+function chkBases(){chkMines();G.bases=G.bases.filter(b=>{if(own[(b.y/CS|0)*GW+(b.x/CS|0)]===b.f)return true;note(`${nmc(b.f)} lost ${an(BT[b.k].n)} when its land was captured.`,[b.f]);boom(b.x,b.y,6,false);return false})}
 function aiBuild(f){const B=G.bases.filter(b=>b.f===f);if(B.length>=4||G.gold[f]<300||Math.random()>.3||!cells[f].length)return;const order=[3,2,0,1],k=order.find(k=>!B.some(b=>b.k===k));if(k===undefined)return;
 for(let n=0;n<25;n++){const c=cells[f][Math.random()*cells[f].length|0];if(!placeBase(f,k,(c%GW+.5)*CS,((c/GW|0)+.5)*CS))return}}
 function basesSim(dt){for(const b of G.bases){if(b.b<1){b.b=Math.min(1,b.b+dt/BT[b.k].bt);continue}if(b.hp<b.mh)b.hp=Math.min(b.mh,b.hp+.4*dt);
@@ -129,12 +131,29 @@ if(Math.random()<(isP?.7:.85)){if(isP){tg.done=1;boom(x,y,3,false)}else hit(tg,9
 G.bd+=dt;if(G.bd>=.5){const s=G.bd;G.bd=0;for(const b of G.bases)for(const u of G.u){if(u.t===4||u.hp<=0||u.f===b.f||!war(u.f,b.f))continue;const S=T[u.t],R=u.t===3?4:Math.min(S.r*.9,34);if(Math.hypot(u.x-b.x,u.y-b.y)<R)b.hp-=S.d*(1+.2*G.tech[u.f])/S.cd*.35*s}}
 G.bases=G.bases.filter(b=>{if(b.hp>0)return true;boom(b.x,b.y,9,true);note(`${nmc(b.f)}’s ${BT[b.k].n} was destroyed.`,[b.f]);return false})}
 function setBuild(k){buildMode=k;cv.style.cursor=k===null?'crosshair':'copy';if(k!==null)toast(`Click inside your territory to place ${an(BT[k].n)}. Esc or right-click cancels.`);bpRender()}
-function tgb(){const e=$('bp'),o=e.style.display==='block';e.style.display=o?'none':'block';if(o)setBuild(null);else bpRender()}
+function tgb(){$('mc').style.display='none';const e=$('bp'),o=e.style.display==='block';e.style.display=o?'none':'block';if(o)setBuild(null);else bpRender()}
 function setH(e,h){if(e._h!==h){e._h=h;e.innerHTML=h}}
 function bpRender(){const e=$('bp');if(!G||e.style.display!=='block')return;const mine=G.bases.filter(b=>b.f===P);
 setH(e,'<b>Build a base</b><button style="float:right" onclick="tgb()">×</button><div style="color:var(--mu);margin:4px 0">Pick a type, then click inside your own territory. Bases take a few seconds to finish building.</div>'+BT.map((d,k)=>`<button class="bt${buildMode===k?' on':''}" onclick="setBuild(${k})" style="${G.gold[P]<d.g?'opacity:.55':''}"><b>${d.n}</b> · ${d.g}g<small>${d.d}</small></button>`).join('')+`<div class=fr style="color:var(--mu)">Your bases ${mine.length}/10: ${mine.length?BT.map((d,k)=>{const n=mine.filter(b=>b.k===k).length;return n?n+' '+d.n:''}).filter(Boolean).join(', '):'none'}${mine.some(b=>b.b<1)?' · '+mine.filter(b=>b.b<1).length+' under construction':''}</div>`)}
 function tryBuild(e){const[x,y]=s2w(e.clientX,e.clientY),k=buildMode;const er=baseErr(P,k,x,y);if(er){toast(er);return}if(NET.role==='guest')send({k:'bld',t:k,x:+x.toFixed(1),y:+y.toFixed(1)});else placeBase(P,k,x,y);if(!e.shiftKey)setBuild(null)}
 
+/* ---------- money & cash: mines and trade ---------- */
+const RS=[{n:'Iron',c:'#9aa7b4',p:60,mc:250,r:1/60},{n:'Gold',c:'#f5c542',p:150,mc:600,r:1/75},{n:'Emerald',c:'#34d27b',p:600,mc:1500,r:1/150},{n:'Diamond',c:'#7fe9ff',p:1200,mc:3000,r:1/200},{n:'Ruby',c:'#ff2d55',p:2000,mc:7000,r:1/200}];
+function mineErr(f,k){if(!alive(f))return'Your nation has fallen.';const d=RS[k];if(G.gold[f]<d.mc)return`A ${d.n} mine costs ${d.mc} gold.`;if(G.mines.filter(m=>m.f===f&&m.k===k).length>=2)return`You already have 2 ${d.n} mines.`;if(!cells[f]||!cells[f].length)return'No land to build on.';return null}
+function buildMine(f,k){const er=mineErr(f,k);if(er)return er;for(let n=0;n<80;n++){const c=cells[f][Math.random()*cells[f].length|0],x=(c%GW+.5)*CS,y=((c/GW|0)+.5)*CS;if(own[c]===f&&!G.mines.some(m=>Math.hypot(m.x-x,m.y-y)<8)&&!G.bases.some(b=>Math.hypot(b.x-x,b.y-y)<9)&&!G.towns.some(t=>Math.hypot(t.x-x,t.y-y)<6)){G.gold[f]-=RS[k].mc;G.mines.push({id:++G.nid,f,k,x,y});return null}}return'No free spot in your territory.'}
+function sellRes(f,k,n){const s=G.stock[f];n=Math.floor(n==='all'?s[k]:Math.min(+n,s[k]));if(!(n>0))return'You have none to sell.';s[k]-=n;G.gold[f]+=n*RS[k].p;return null}
+function buyRes(f,k,n){n=Math.floor(+n);if(!(n>0))return'Bad amount.';const c=Math.ceil(RS[k].p*1.3)*n;if(G.gold[f]<c)return`You need ${c} gold.`;G.gold[f]-=c;G.stock[f][k]+=n;return null}
+function mcDo(h,op,k,n){if(!Number.isInteger(k)||k<0||k>4)return'Bad item.';return op==='mine'?buildMine(h,k):op==='sell'?sellRes(h,k,n):op==='buy'?buyRes(h,k,n):'Bad action.'}
+function mcAct(op,k,n){if(NET.role==='guest'){send({k:'mc',op,t:k,n});return}const r=mcDo(P,op,k,n);if(r)toast(r)}
+function minesTick(){for(const m of G.mines)G.stock[m.f][m.k]+=RS[m.k].r}
+function chkMines(){for(const m of G.mines){const o=own[(m.y/CS|0)*GW+(m.x/CS|0)];if(o!==m.f&&o>=0&&alive(o)){note(`${nmc(o)} seized ${an(RS[m.k].n+' mine')} from ${nmc(m.f)}.`,[o,m.f]);m.f=o}}G.mines=G.mines.filter(m=>alive(m.f))}
+function aiMarket(f){G.stock[f].forEach((v,k)=>{if(v>=1)sellRes(f,k,'all')});if(G.gold[f]>700&&Math.random()<.2){const k=[0,0,1,1,2,3,4][Math.random()*7|0];if(!mineErr(f,k)&&G.gold[f]>RS[k].mc+300)buildMine(f,k)}}
+function drawMine(m,s){const d=RS[m.k],r=2.6*s;X.save();X.translate(m.x,m.y);X.fillStyle='rgba(0,0,0,.45)';X.beginPath();X.arc(0,1,r*1.2,0,7);X.fill();X.strokeStyle=F[m.f].c;X.lineWidth=.5*s;X.beginPath();X.arc(0,0,r*1.2,0,7);X.stroke();X.fillStyle=d.c;X.strokeStyle='#fff';X.lineWidth=.25*s;X.beginPath();X.moveTo(0,-r);X.lineTo(r*.8,-r*.1);X.lineTo(r*.45,r*.8);X.lineTo(-r*.45,r*.8);X.lineTo(-r*.8,-r*.1);X.closePath();X.fill();X.stroke();X.restore()}
+function tgm(){const e=$('mc'),o=e.style.display==='block';$('bp').style.display='none';setBuild(null);e.style.display=o?'none':'block';if(!o)mcRender()}
+function mcRender(){const e=$('mc');if(!G||e.style.display!=='block')return;const st=G.stock[P],gd=G.gold[P]|0,mine=G.mines.filter(m=>m.f===P),inc=mine.reduce((a,m)=>a+RS[m.k].r*RS[m.k].p,0);
+setH(e,`<b>Money &amp; Cash</b><button style="float:right" onclick="tgm()">×</button><div style="color:var(--mu);margin:4px 0">Gold ${gd}. Your mines are worth about ${inc.toFixed(1)} gold/s if you sell what they dig up.</div><div class=fr><b>Market</b> <small style="color:var(--mu)">buying costs 30% more than selling</small></div>`+
+RS.map((d,k)=>`<div class=fr><span class=dot style="background:${d.c}"></span><b>${d.n}</b> × ${st[k].toFixed(1)} · sells for ${d.p}g<div class=b><button onclick="mcAct('sell',${k},1)">Sell 1</button><button onclick="mcAct('sell',${k},'all')">Sell all (${Math.floor(st[k])*d.p}g)</button><button onclick="mcAct('buy',${k},1)">Buy 1 (${Math.ceil(d.p*1.3)}g)</button></div></div>`).join('')+
+`<div class=fr><b>Build a mine</b> <small style="color:var(--mu)">max 2 of each type</small></div>`+RS.map((d,k)=>{const n=mine.filter(m=>m.k===k).length;return`<button class=bt onclick="mcAct('mine',${k})" style="${gd<d.mc||n>=2?'opacity:.55':''}"><span class=dot style="background:${d.c}"></span><b>${d.n} mine</b> · ${d.mc}g (${n}/2)<small>Digs about 1 ${d.n.toLowerCase()} every ${Math.round(1/d.r)}s, worth ${d.p}g each.</small></button>`}).join(''))}
 /* combat */
 const mul=(u,v)=>v.t===1&&u.t===0?.45:v.t===3&&u.t===0?.7:v.t===1&&u.t===3?1.4:v.t===0&&u.t===1?1.2:1;
 function boom(x,y,r,big){ev(['b',+x.toFixed(1),+y.toFixed(1),+r.toFixed(1),big?1:0]);const F2=G.fx;F2.push({k:'e',x,y,r:r*2.2,t:.55,T:.55});if(F2.length<450){for(let i=0;i<(big?6:2);i++)F2.push({k:'sm',x:x+(Math.random()-.5)*r,y:y+(Math.random()-.5)*r,vx:(Math.random()-.5)*3,vy:-Math.random()*3,r:r*.5,t:1.6,T:1.6});F2.push({k:'w',x,y,r:r*.45,t:25,T:25})}
@@ -163,15 +182,15 @@ basesSim(dt);
 G.pj=G.pj.filter(p=>!p.done);G.u=U.filter(u=>u.hp>0);sel=sel.filter(u=>u.hp>0);
 G.ct+=dt;if(G.ct>=.25){const s=G.ct;G.ct=0;let ch=0;for(const t of G.towns){const en={};let def=0;for(const u of G.u){if(u.t>1)continue;const d=Math.hypot(u.x-t.x,u.y-t.y);if(d<16&&(u.f===t.o||ally(u.f,t.o)))def++;else if(d<9&&war(u.f,t.o))en[u.f]=(en[u.f]||0)+1}
 const ks=Object.keys(en);if(ks.length&&!def){let b=ks[0];ks.forEach(k=>{if(en[k]>en[b])b=k});t.cp+=s/(4/(1+.2*(en[b]-1)));t.by=+b;if(t.cp>=1){take(t,+b);ch=1}}else t.cp=Math.max(0,t.cp-s*.3)}if(ch){terr();chkBases()}}
-G.ec+=dt;if(G.ec>=1){G.ec=0;F.forEach((_,f)=>{if(!alive(f))return;const ts=towns(f);ts.forEach(t=>t.p=Math.min(80,t.p+.3));G.gold[f]+=ts.reduce((s,t)=>s+t.p,0)*hb(f)*(f===5?1.6:1);if(!ts.length)kill(f,-1)});
+G.ec+=dt;if(G.ec>=1){G.ec=0;minesTick();F.forEach((_,f)=>{if(!alive(f))return;const ts=towns(f);ts.forEach(t=>t.p=Math.min(80,t.p+.3));G.gold[f]+=ts.reduce((s,t)=>s+t.p,0)*hb(f)*(f===5?1.6:1);if(!ts.length)kill(f,-1)});
 if(!G.over){G.hum.forEach(h=>{if(G.ov[h])return;if(G.dead[h])fin(h,'DEFEAT','Your last town has fallen.');else if(F.every((_,f)=>f===h||G.dead[f]||(isH(f)&&ally(f,h))))fin(h,'VICTORY','Every rival nation has been conquered. The whole map is yours.')});if(G.hum.every(h=>G.ov[h]))G.over=1}}
 G.at+=dt;if(G.at>2.5){G.at=0;F.forEach((_,f)=>!isH(f)&&ai(f))}G.ad+=dt;if(G.ad>12){G.ad=0;F.forEach((_,f)=>!isH(f)&&aiDip(f))}}
 function take(t,w){const o=t.o;t.o=w;t.cp=0;t.p=Math.max(10,t.p*.7);note(`${nmc(w)} captured a town from ${nmc(o)}.`,[w,o]);if(!towns(o).length)kill(o,w)}
-function kill(f,w){if(G.dead[f])return;G.dead[f]=1;G.bases=G.bases.filter(b=>b.f!==f);G.u=G.u.filter(u=>u.f!==f);sel=sel.filter(u=>u.f===P);if(w>=0){G.gold[w]+=G.gold[f]/2}G.gold[f]=0;F.forEach((_,c)=>delete G.rel[K(f,c)]);note(`${nmc(f)} has been wiped out!`,true)}
+function kill(f,w){if(G.dead[f])return;G.dead[f]=1;G.bases=G.bases.filter(b=>b.f!==f);G.mines=G.mines.filter(m=>m.f!==f);G.u=G.u.filter(u=>u.f!==f);sel=sel.filter(u=>u.f===P);if(w>=0){G.gold[w]+=G.gold[f]/2}G.gold[f]=0;F.forEach((_,c)=>delete G.rel[K(f,c)]);note(`${nmc(f)} has been wiped out!`,true)}
 function fin(h,t,s){G.ov[h]=1;const o=G.hum.some(x=>!G.ov[x]);if(h===P)endMsg(t,s,o);else send({k:'end',t,s,w:o?1:0})}
 function endMsg(t,s,other){const o=$('ov');o.style.display='flex';o.innerHTML=`<h1>${t}</h1><div>${s}</div><div>${other?'<button onclick="$(\'ov\').style.display=\'none\'">Keep watching</button> ':''}<button onclick="location.reload()">${NET.role==='sp'?'Play again':'Leave game'}</button></div>`}
 /* AI */
-function ai(f){if(!alive(f))return;const U=units(f),ts=towns(f);if(!ts.length)return;if(U.length<6+ts.length*2){const L=[0,0,0,1,1,2,3,4];if(G.bases.some(b=>b.f===f&&b.k===2&&b.b>=1))L.push(5,5);recruit(f,L[Math.random()*L.length|0])}aiBuild(f);if(G.gold[f]>200+90*G.tech[f])upg(f);
+function ai(f){if(!alive(f))return;const U=units(f),ts=towns(f);if(!ts.length)return;if(U.length<6+ts.length*2){const L=[0,0,0,1,1,2,3,4];if(G.bases.some(b=>b.f===f&&b.k===2&&b.b>=1))L.push(5,5);recruit(f,L[Math.random()*L.length|0])}aiBuild(f);aiMarket(f);if(G.gold[f]>200+90*G.tech[f])upg(f);
 const foes=F.map((_,i)=>i).filter(i=>i!==f&&alive(i)&&war(f,i));
 if(!foes.length){U.forEach(u=>{if(u.t!==4&&!u.o&&Math.random()<.04){const h=ts[Math.random()*ts.length|0];u.o={x:h.x+(Math.random()-.5)*24,y:h.y+(Math.random()-.5)*24}}});return}
 let cx=0,cy=0;ts.forEach(t=>{cx+=t.x;cy+=t.y});cx/=ts.length;cy/=ts.length;let best=null,bd=1e9;
@@ -247,7 +266,7 @@ X.drawImage(tc,0,0,GW*CS,GH*CS);X.beginPath();POLY.forEach((p,i)=>i?X.lineTo(p[0
 G.fx.forEach(e=>{if(e.k==='w'){X.fillStyle='rgba(10,8,6,'+.5*e.t/e.T+')';X.beginPath();X.arc(e.x,e.y,e.r,0,7);X.fill()}});
 G.towns.forEach(t=>{const c=F[t.o].c,k=t.cap?1.5:1;X.fillStyle='#0009';X.fillRect(t.x-3.2*k*s/1.4,t.y-2.4*k*s/1.4,6.4*k*s/1.4,4.8*k*s/1.4);X.fillStyle=c;const q=s/1.4*k;X.fillRect(t.x-2.6*q,t.y-1.8*q,2*q,1.8*q);X.fillRect(t.x+.2*q,t.y-1.8*q,2.4*q,2.6*q);X.fillRect(t.x-2.2*q,t.y+.4*q,1.8*q,1.6*q);if(t.cap){X.fillRect(t.x,t.y-4.6*q,.4*q,3*q);const fi=FI[t.o];if(fi&&fi.complete)X.drawImage(fi,t.x+.4*q,t.y-4.6*q,2.7*q,1.8*q);else X.fillRect(t.x+.4*q,t.y-4.6*q,1.6*q,1.1*q)}
 if(t.cp>0&&t.by!==undefined){X.strokeStyle=F[t.by].c;X.lineWidth=2*w*2;X.beginPath();X.arc(t.x,t.y,5*q,-1.57,-1.57+6.28*t.cp);X.stroke()}});
-G.bases.forEach(b=>drawBase(b,s,z));G.u.forEach(u=>{if(u.t<3||u.t===5)drawU(u,s,z)});G.u.forEach(u=>{if(u.t===4)drawU(u,s,z)});
+G.bases.forEach(b=>drawBase(b,s,z));G.mines.forEach(m=>drawMine(m,s));G.u.forEach(u=>{if(u.t<3||u.t===5)drawU(u,s,z)});G.u.forEach(u=>{if(u.t===4)drawU(u,s,z)});
 G.pj.forEach(p=>{if(p.t<0)return;const f=p.t/p.T,x=p.x0+(p.x1-p.x0)*f,y=p.y0+(p.y1-p.y0)*f,h=p.arc?Math.sin(Math.PI*f)*16:0;X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.arc(x,y,1*s,0,7);X.fill();X.fillStyle=p.arc?'#ffd27a':'#fff';X.beginPath();X.arc(x,y-h,(p.arc?1.2:.9)*s,0,7);X.fill()});
 G.u.forEach(u=>{if(u.t===3)drawU(u,s,z)});
 G.fx.forEach(e=>{const pr=1-e.t/e.T;if(e.k==='e'){const r=e.r*(.3+pr*.7),g=X.createRadialGradient(e.x,e.y,0,e.x,e.y,r);g.addColorStop(0,'rgba(255,240,170,'+(1-pr)+')');g.addColorStop(.5,'rgba(255,140,30,'+(.8*(1-pr))+')');g.addColorStop(1,'rgba(120,30,0,0)');X.fillStyle=g;X.beginPath();X.arc(e.x,e.y,r,0,7);X.fill()}
@@ -260,11 +279,11 @@ if(buildMode!==null&&G&&!G.over){const gx=mw[0],gy=mw[1],er=baseErr(P,buildMode,
 X.restore();if(box&&Math.hypot(box.x2-box.x,box.y2-box.y)>5){X.strokeStyle='#ffe34d';X.fillStyle='rgba(255,227,77,.1)';X.lineWidth=1;X.fillRect(box.x,box.y,box.x2-box.x,box.y2-box.y);X.strokeRect(box.x,box.y,box.x2-box.x,box.y2-box.y)}
 const sx=260/WW;M.clearRect(0,0,260,129);if(MAP.complete)M.drawImage(MAP,0,0,260,129);M.fillStyle='rgba(4,6,9,.5)';M.fillRect(0,0,260,129);M.drawImage(tc,0,0,260,129);G.bases.forEach(b=>{M.strokeStyle=F[b.f].c;M.lineWidth=1;M.strokeRect(b.x*sx-2,b.y*sx-2,4,4)});G.towns.forEach(t=>{M.fillStyle=F[t.o].c;M.fillRect(t.x*sx-1,t.y*sx-1,t.cap?4:3,t.cap?4:3)});
 G.u.forEach(u=>{M.fillStyle=u.f===P?'#fff':F[u.f].c;M.fillRect(u.x*sx,u.y*sx,u.f===P?2:1.5,u.f===P?2:1.5)});M.strokeStyle='#fff';M.lineWidth=1;M.strokeRect((cam.x-W/2/z)*sx,(cam.y-H/2/z)*sx,W/z*sx,H/z*sx)}
-const mil=f=>units(f).reduce((a,u)=>a+T[u.t].g*u.hp/u.mh,0)*(1+.2*G.tech[f]),inc=f=>towns(f).reduce((a,t)=>a+t.p,0)*hb(f)*(f===5?1.6:1);
+const mil=f=>units(f).reduce((a,u)=>a+T[u.t].g*u.hp/u.mh,0)*(1+.2*G.tech[f]),inc=f=>towns(f).reduce((a,t)=>a+t.p,0)*hb(f)*(f===5?1.6:1)+G.mines.filter(m=>m.f===f).reduce((a,m)=>a+RS[m.k].r*RS[m.k].p,0);
 function pw(){pw.c=(pw.c||0)+1;if(pw.c%3!==1)return;const L=F.map((_,i)=>i).filter(alive),M=L.map(mil),E=L.map(inc),mx=Math.max(1,...M),ex=Math.max(1,...E),m=mil(P),e=inc(P),rk=(a,v)=>a.filter(x=>x>v+1e-9).length+1,tot=L.map((_,i)=>M[i]/mx+E[i]/ex);
 $('pw').innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${fl(P,50)}<div><b style="color:${F[P].c}">${F[P].n}</b><div style="color:var(--mu);font-size:11px">Overall power #${rk(tot,m/mx+e/ex)} of ${L.length}</div></div></div>`+[['Military',m,mx,M,Math.round(m)+' pts'],['Economy',e,ex,E,'+'+e.toFixed(1)+' gold/s']].map(r=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>${r[0]}</span><span>${r[4]} · #${rk(r[3],r[1])}</span></div><div style="height:7px;background:#243242;border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,r[1]/r[2]*100)}%;background:${F[P].c}"></div></div></div>`).join('')}
-function hud(){pw();const ts=towns(P),n=own?own.reduce((s,o)=>s+(o===P),0):0;$('hud').innerHTML=`<b style="color:${F[P].c}">${F[P].n}</b><span>Gold ${G.gold[P]|0}</span><span>Towns ${ts.length}/${G.towns.length}</span><span>Land ${Math.round(n/nIn*100)}%</span><span>Army ${units(P).length}</span><span>Bases ${G.bases.filter(b=>b.f===P).length}</span>${NET.role!=='sp'?`<span style="color:var(--ac)">Online · room ${NET.code}</span>`:''}<span>${paused?'PAUSED':''}</span>`;
-$('tl').textContent=G.tech[P];$('tc').textContent=G.tech[P]>=6?'MAX':80*(G.tech[P]+1)+'g';$('sp').textContent=speed;T.forEach((t,i)=>{const b=$('rb'+i);if(b)b.style.opacity=canRec(P,i)&&G.gold[P]>=t.g?'':'.5';if(b)b.title=canRec(P,i)?'':'Needs: '+BT.filter(d=>d.u.includes(i)).map(d=>d.n).join(' or ')});bpRender();const nt=sel.filter(u=>u.t===4).length;$('db').textContent='Detonate [D] ('+nt+')';$('db').disabled=!nt}
+function hud(){pw();const ts=towns(P),n=own?own.reduce((s,o)=>s+(o===P),0):0;$('hud').innerHTML=`<b style="color:${F[P].c}">${F[P].n}</b><span>Gold ${G.gold[P]|0}</span><span>Towns ${ts.length}/${G.towns.length}</span><span>Land ${Math.round(n/nIn*100)}%</span><span>Army ${units(P).length}</span><span>Bases ${G.bases.filter(b=>b.f===P).length}</span><span>Mines ${G.mines.filter(m=>m.f===P).length}</span>${NET.role!=='sp'?`<span style="color:var(--ac)">Online · room ${NET.code}</span>`:''}<span>${paused?'PAUSED':''}</span>`;
+$('tl').textContent=G.tech[P];$('tc').textContent=G.tech[P]>=6?'MAX':80*(G.tech[P]+1)+'g';$('sp').textContent=speed;T.forEach((t,i)=>{const b=$('rb'+i);if(b)b.style.opacity=canRec(P,i)&&G.gold[P]>=t.g?'':'.5';if(b)b.title=canRec(P,i)?'':'Needs: '+BT.filter(d=>d.u.includes(i)).map(d=>d.n).join(' or ')});bpRender();mcRender();const nt=sel.filter(u=>u.t===4).length;$('db').textContent='Detonate [D] ('+nt+')';$('db').disabled=!nt}
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{if(NET.role==='guest')gtick(dt);else if(!paused&&!G.over)for(let i=0;i<speed;i++)sim(dt);if(NET.role==='host'&&NET.conn&&NET.conn.open&&t-NET.ls>=100){NET.ls=t;send({k:'snap',s:snap()})}G.fx.forEach(e=>e.t-=dt);G.fx=G.fx.filter(e=>e.t>0);const v=350*dt/cam.z;if(keys.ArrowUp)cam.y-=v;if(keys.ArrowDown)cam.y+=v;if(keys.ArrowLeft)cam.x-=v;if(keys.ArrowRight)cam.x+=v;clamp();draw();if(fr++%10==0)hud();if(fr%30==0)ui()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 /* ---------- multiplayer: host runs the simulation, the guest sends commands and renders snapshots ---------- */
 const NET={role:'sp',peer:null,conn:null,code:'',gF:-1,ls:0,lv:-1},UM=new Map();let MODE='sp',LS='sp',HN=-1,LERR='';
@@ -314,11 +333,12 @@ case'offer':if(G&&F[m.f]&&(m.type!=='help'||F[m.a])&&['help','peace','ally'].inc
 case'end':if(G)endMsg(safe(m.t),safe(m.s),!!m.w)}}
 else if(NET.role==='host'){if(m.k==='join'){if(LS==='hostjoined'&&!G&&Number.isInteger(m.n)&&m.n>=0&&m.n<F.length&&m.n!==HN)startHost(HN,m.n)}else if(G)onCmd(NET.gF,m)}}
 function startHost(hn,gn){NET.gF=gn;NET.ls=0;NET.lv=-1;start(hn,gn);send({k:'start',P:gn,H:hn,s:snap()})}
-function startGuest(m){if(!Number.isInteger(m.P)||!F[m.P])return;P=m.P;initOg();UM.clear();G={t:0,gold:[],tech:[],rel:{},wt:{},op:F.map(()=>F.map(()=>0)),towns:[],u:[],pj:[],fx:[],log:[],dead:[],bases:[],hum:m.s.H,ov:{},ev:[],offer:null,nid:0};applySnap(m.s);speed=1;
+function startGuest(m){if(!Number.isInteger(m.P)||!F[m.P])return;P=m.P;initOg();UM.clear();G={t:0,gold:[],tech:[],rel:{},wt:{},op:F.map(()=>F.map(()=>0)),towns:[],u:[],pj:[],fx:[],log:[],dead:[],bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),hum:m.s.H,ov:{},ev:[],offer:null,nid:0};applySnap(m.s);speed=1;
 enter('You joined the war as '+nmc(P)+'. Press B to build bases, then recruit and fight.')}
 function snap(){const g=NET.gF,r=v=>Math.round(v),s={t:+G.t.toFixed(1),pz:paused?1:0,H:G.hum,gold:G.gold.map(r),tech:G.tech.slice(),dead:G.dead.slice(),rel:G.rel,an:G.an,op:F.map((_,i)=>r(G.op[i][g])),
 T:G.towns.map(t=>[r(t.x*10),r(t.y*10),t.g,t.o,t.cap?1:0,r(t.p),r(t.cp*100),t.by===undefined?-1:t.by]),
 U:G.u.map(u=>[u.id,u.f,u.t,r(u.x*10),r(u.y*10),Math.ceil(u.hp),r(u.a*100)]),
+M:G.mines.map(m=>[m.id,m.f,m.k,r(m.x*10),r(m.y*10)]),st:G.stock[g].map(v=>+v.toFixed(2)),
 B:G.bases.map(b=>[b.id,b.f,b.k,r(b.x*10),r(b.y*10),Math.ceil(b.hp),r(b.b*100)]),
 PJ:G.pj.map(p=>[p.x0,p.y0,p.x1,p.y1,p.t,p.T,p.arc?1:0].map(v=>Math.round(v*100)/100)),EV:G.ev};G.ev=[];if(G.lv!==NET.lv){s.lg=G.log.slice(0,25);NET.lv=G.lv}return s}
 function applySnap(s){G.t=s.t;paused=!!s.pz;G.gold=s.gold;G.tech=s.tech;G.dead=s.dead;G.rel=s.rel||{};G.an=s.an||{};G.hum=s.H;s.op.forEach((v,i)=>G.op[i][P]=v);
@@ -326,6 +346,7 @@ let ch=G.towns.length!==s.T.length;G.towns=s.T.map((a,i)=>{const o=G.towns[i];if
 const seen=new Set();for(const a of s.U){let u=UM.get(a[0]);if(!u){u={id:a[0],f:a[1],t:a[2],x:a[3]/10,y:a[4]/10,mh:T[a[2]].hp,a:0,cd:0,ta:0,o:null,at:null};UM.set(a[0],u);G.u.push(u)}u.tx=a[3]/10;u.ty=a[4]/10;u.hp=a[5];u.a=a[6]/100;seen.add(a[0])}
 if(UM.size!==seen.size){for(const id of [...UM.keys()])if(!seen.has(id))UM.delete(id);G.u=G.u.filter(u=>seen.has(u.id));sel=sel.filter(u=>seen.has(u.id))}
 G.bases=s.B.map(a=>({id:a[0],f:a[1],k:a[2],x:a[3]/10,y:a[4]/10,hp:a[5],mh:BT[a[2]].hp,b:a[6]/100}));
+G.mines=(s.M||[]).map(a=>({id:a[0],f:a[1],k:a[2],x:a[3]/10,y:a[4]/10}));if(s.st)G.stock[P]=s.st;
 G.pj=s.PJ.map(a=>({x0:a[0],y0:a[1],x1:a[2],y1:a[3],t:a[4],T:a[5],arc:a[6]}));
 for(const e of s.EV||[]){if(e[0]==='b')boom(e[1],e[2],e[3],e[4]);else if(e[0]==='t'){G.fx.push({k:'tr',x:e[1],y:e[2],x2:e[3],y2:e[4],t:.12,T:.12,w:e[5]})}else if(e[0]==='s')G.fx.push({k:'sam',x:e[1],y:e[2],x2:e[3],y2:e[4],t:.3,T:.3})}
 if(s.lg)G.log=s.lg.map(safe)}
@@ -335,6 +356,7 @@ function onCmd(h,m){if(!G||G.over||G.dead[h]||!m)return;const mp=()=>new Map(G.u
 switch(m.k){
 case'rec':if(Number.isInteger(m.t)&&m.t>=0&&m.t<T.length){const r=recruit(h,m.t);if(r!==true)tell(h,recMsg(r,m.t))}break;
 case'bld':if(Number.isInteger(m.t)&&m.t>=0&&m.t<BT.length){const er=placeBase(h,m.t,+m.x,+m.y);if(er)tell(h,er)}break;
+case'mc':if(typeof m.op==='string'){const r=mcDo(h,m.op,m.t,m.n==='all'?'all':+m.n);if(r)tell(h,r)}break;
 case'upg':upg(h);break;
 case'ord':{if(!Array.isArray(m.o))break;const U2=mp(),tv=U2.get(m.at);for(const o of m.o.slice(0,80)){if(!Array.isArray(o))continue;const u=U2.get(o[0]);if(!u||u.f!==h||u.hp<=0)continue;
 if(o.length===1){if(tv&&tv.hp>0&&war(h,tv.f)&&!(tv.t===3&&(u.t===1||ar(u)))){u.at=tv;u.o=null}}else{const x=+o[1],y=+o[2];if(isFinite(x)&&isFinite(y)){u.at=null;u.o={x,y}}}}break}
@@ -358,6 +380,6 @@ if(NET.role==='guest'){send({k:'ord',at:tv?tv.id:0,o:O.map(([u,p])=>p?[u.id,+p.x
 O.forEach(([u,p])=>{if(p){u.at=null;u.o=p}else{u.at=tv;u.o=null}})});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(!G)return;const[bx,by]=s2w(e.clientX,e.clientY);cam.z=Math.max(cam.min,Math.min(14,cam.z*(e.deltaY<0?1.15:1/1.15)));const[ax,ay]=s2w(e.clientX,e.clientY);cam.x+=bx-ax;cam.y+=by-ay;clamp()},{passive:false});
 mm.addEventListener('mousedown',e=>{const r=mm.getBoundingClientRect();cam.x=(e.clientX-r.left)/260*WW;cam.y=(e.clientY-r.top)/129*WH;clamp()});
-addEventListener('keydown',e=>{if(!G||e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='KeyP')pz();if(e.code==='KeyD'&&!G.over)detonate();if(e.code==='KeyA')sel=units(P);if(e.code==='KeyB')tgb();if(e.code==='Escape'){sel=[];setBuild(null)}if(e.code>='Digit1'&&e.code<='Digit6'&&!G.over)rec(+e.code[5]-1)});
+addEventListener('keydown',e=>{if(!G||e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='KeyP')pz();if(e.code==='KeyD'&&!G.over)detonate();if(e.code==='KeyA')sel=units(P);if(e.code==='KeyB')tgb();if(e.code==='KeyM')tgm();if(e.code==='Escape'){sel=[];setBuild(null)}if(e.code>='Digit1'&&e.code<='Digit6'&&!G.over)rec(+e.code[5]-1)});
 addEventListener('keyup',e=>keys[e.code]=0);
 </script></body></html>
