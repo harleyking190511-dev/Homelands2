@@ -195,13 +195,13 @@ else if(u.t===2)G.pj.push({f:u.f,x0:u.x,y0:u.y,x1:e.x+(Math.random()-.5)*8,y1:e.
 else G.pj.push({f:u.f,x0:u.x,y0:u.y,x1:e.x,y1:e.y,t:0,T:.5,d,r:7,arc:0,air:0})}
 function sim(dt){G.t+=dt;const U=G.u;
 for(const u of U){u.cd-=dt;u.ta-=dt;const S=T[u.t];
-if(u.ta<=0){u.ta=.3+Math.random()*.2;let b=null,bd=1e9;for(const v of U){if(v.hp<=0||v.f===u.f||!war(u.f,v.f)||(v.t===3&&(u.t===1||ar(u))))continue;const d=dist(u,v);if(d<bd){bd=d;b=v}}u.e=b;u.ed=bd;if(u.t!==4&&closed(u.f,u.x,u.y)){const hm=G.towns.filter(t=>t.o===u.f).sort((a,c)=>dist(u,a)-dist(u,c))[0];if(hm&&!(u.o&&!closed(u.f,u.o.x,u.o.y))){u.o={x:hm.x,y:hm.y};u.at=null}}}
+if(u.ta<=0){u.ta=.3+Math.random()*.2;let b=null,bd=1e9;for(const v of U){if(v.hp<=0||v.f===u.f||!war(u.f,v.f)||(v.t===3&&(u.t===1||ar(u))))continue;const d=dist(u,v);if(d<bd){bd=d;b=v}}u.e=b;u.ed=bd;u.ct=null;if(u.t<2){let cd=70;for(const t of G.towns){if(!war(u.f,t.o))continue;const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<cd){cd=d;u.ct=t}}}if(u.t!==4&&closed(u.f,u.x,u.y)){const hm=G.towns.filter(t=>t.o===u.f).sort((a,c)=>dist(u,a)-dist(u,c))[0];if(hm&&!(u.o&&!closed(u.f,u.o.x,u.o.y))){u.o={x:hm.x,y:hm.y};u.at=null}}}
 if(u.at&&(u.at.hp<=0||!war(u.f,u.at.f)))u.at=null;
 const e=u.at||(u.e&&u.e.hp>0?u.e:null),ed=e?dist(u,e):1e9;
 if(u.t===4){const tg=u.at||u.o||(u.f!==P&&e&&ed<110?e:null);if(tg){const d=dist(u,tg);if(d>.5){u.x+=(tg.x-u.x)/d*S.sp*dt;u.y+=(tg.y-u.y)/d*S.sp*dt;u.a=Math.atan2(tg.y-u.y,tg.x-u.x);if(Math.random()<.6&&G.fx.length<450)G.fx.push({k:'sm',x:u.x,y:u.y,vx:0,vy:0,r:1.6,t:.7,T:.7})}else if(tg===u.o)u.o=null}
 if(e&&ed<3.2)blast(u);else{for(const t of G.towns)if(war(u.f,t.o)&&Math.hypot(t.x-u.x,t.y-u.y)<3){blast(u);break}if(u.hp>0)for(const b of G.bases)if(war(u.f,b.f)&&Math.hypot(b.x-u.x,b.y-u.y)<4){blast(u);break}}continue}
 if(e&&ed<=S.r&&u.cd<=0&&!(ar(u)&&ed<14)){u.cd=S.cd;fire(u,e)}
-let tg=null,hold=false;if(u.at){tg=e;hold=ed<S.r*.85}else if(u.o)tg=u.o;else if(e&&!ar(u)&&ed<(u.t===3?70:38)){tg=e;hold=ed<S.r*.8}
+let tg=null,hold=false;if(u.at){tg=e;hold=ed<S.r*.85}else if(u.o)tg=u.o;else if(e&&!ar(u)&&ed<(u.t===3?70:38)){tg=e;hold=ed<S.r*.8}else if(u.t<2&&u.ct)tg=u.ct;
 const gl=tg===u.o;if(gl&&tg){if(u.pk!==tg||G.t-(u.pt||0)>8){u.pk=tg;u.pt=G.t;u.wp=getPath(u,tg.x,tg.y)}while(u.wp&&u.wp.length&&Math.hypot(u.wp[0].x-u.x,u.wp[0].y-u.y)<3)u.wp.shift();if(u.wp&&u.wp.length>1)tg={x:u.wp[0].x,y:u.wp[0].y}}
 if(tg&&!hold){const d=Math.hypot(tg.x-u.x,tg.y-u.y);if(d<1.5){if(gl)u.o=null}else{const nx=u.x+(tg.x-u.x)/d*S.sp*dt,ny=u.y+(tg.y-u.y)/d*S.sp*dt;const inb2=(x,y)=>u.t===3?(x>0&&y>0&&x<WW&&y<WH):pip(POLY,x,y),free=!closed(u.f,u.x,u.y);let mx=nx,my=ny,okm=inb2(nx,ny);
 if(okm&&free&&closed(u.f,nx,ny)){okm=false;if(inb2(nx,u.y)&&!closed(u.f,nx,u.y)){mx=nx;my=u.y;okm=true}else if(inb2(u.x,ny)&&!closed(u.f,u.x,ny)){mx=u.x;my=ny;okm=true}else if(isH(u.f)&&G.t-(G.bt||0)>8){G.bt=G.t;tell(u.f,`Your units cannot enter ${F[terrAt(nx,ny)].n} territory unless you are at war or allied.`)}}
@@ -209,8 +209,8 @@ if(okm){u.x=mx;u.y=my;if(!(e&&ed<=S.r))u.a=Math.atan2(tg.y-u.y,tg.x-u.x)}else if
 for(const p of G.pj){p.t+=dt;if(p.t>=p.T){splash(p.f,p.x1,p.y1,p.r,p.d,false);G.towns.forEach(t=>{if(war(p.f,t.o)&&Math.hypot(t.x-p.x1,t.y-p.y1)<p.r)t.p=Math.max(5,t.p-1.2)});boom(p.x1,p.y1,p.r*.6,p.r>8);p.done=1}}
 basesSim(dt);
 G.pj=G.pj.filter(p=>!p.done);G.u=U.filter(u=>u.hp>0);sel=sel.filter(u=>u.hp>0);
-G.ct+=dt;if(G.ct>=.25){const s=G.ct;G.ct=0;let ch=0;for(const t of G.towns){const en={};let def=0;for(const u of G.u){if(u.t>1)continue;const d=Math.hypot(u.x-t.x,u.y-t.y);if(d<16&&(u.f===t.o||ally(u.f,t.o)))def++;else if(d<9&&war(u.f,t.o))en[u.f]=(en[u.f]||0)+1}
-const ks=Object.keys(en);if(ks.length&&!def){let b=ks[0];ks.forEach(k=>{if(en[k]>en[b])b=k});t.cp+=s/(4/(1+.2*(en[b]-1)));t.by=+b;if(t.cp>=1){take(t,+b);ch=1}}else t.cp=Math.max(0,t.cp-s*.3)}if(ch){terr();chkBases()}}
+G.ct+=dt;if(G.ct>=.25){const s=G.ct;G.ct=0;let ch=0;for(const t of G.towns){const en={},dl=[];for(const u of G.u){if(u.t>1)continue;const d=Math.hypot(u.x-t.x,u.y-t.y);if(d<16&&(u.f===t.o||ally(u.f,t.o)))dl.push(u.f);else if(d<9&&war(u.f,t.o))en[u.f]=(en[u.f]||0)+1}
+const ks=Object.keys(en);let b=ks[0];ks.forEach(k=>{if(en[k]>en[b])b=k});const def=ks.length?dl.filter(x=>x===t.o||war(x,+b)).length:0;if(ks.length&&!def){t.cp+=s/(4/(1+.2*(en[b]-1)));t.by=+b;if(t.cp>=1){take(t,+b);ch=1}}else t.cp=Math.max(0,t.cp-s*.3)}if(ch){terr();chkBases()}}
 G.ec+=dt;if(G.ec>=1){G.ec=0;minesTick();F.forEach((_,f)=>{if(!alive(f))return;const ts=towns(f);ts.forEach(t=>t.p=Math.min(80,t.p+.3));G.gold[f]+=ts.reduce((s,t)=>s+t.p,0)*hb(f)*(f===5?1.6:1);if(!ts.length)kill(f,-1)});
 if(!G.over){G.hum.forEach(h=>{if(G.ov[h])return;if(G.dead[h])fin(h,'DEFEAT','Your last town has fallen.');else if(F.every((_,f)=>f===h||G.dead[f]||(isH(f)&&ally(f,h))))fin(h,'VICTORY','Every rival nation has been conquered. The whole map is yours.')});if(G.hum.every(h=>G.ov[h]))G.over=1}}
 G.at+=dt;if(G.at>2.5){G.at=0;F.forEach((_,f)=>!isH(f)&&ai(f))}G.ad+=dt;if(G.ad>12){G.ad=0;F.forEach((_,f)=>!isH(f)&&aiDip(f))}}
@@ -246,16 +246,19 @@ else if(s==='peace'){if(o>30&&G.op[b][f]>20&&Math.random()<.3){G.rel[K(f,b)]='al
 G.op[f][b]+=s==='ally'?2:s==='war'?-1:(Math.random()-.5)*5})}
 function tell(h,m){if(h===P)toast(m);else send({k:'toast',m})}
 /* h = the human acting (host or remote player) */
-function act(i,a,h,v){h=h===undefined?P:h;if(!alive(i)||i===h)return;const s=rel(i,h),o=G.op[i][h],hh=isH(i);let m='';
+function callAllies(h){const al=F.map((_,i)=>i).filter(i=>i!==h&&alive(i)&&ally(i,h)),foes=F.map((_,x)=>x).filter(x=>x!==h&&alive(x)&&war(h,x));let msg;
+if(!foes.length)msg='You are not at war with anyone.';else if(!al.length)msg='You have no allies to call.';else{const out=[];al.forEach(i=>{const es=foes.filter(x=>x!==i&&!ally(i,x));if(!es.length){out.push(F[i].n+': nothing to fight');return}if(isH(i)){out.push(F[i].n+': request '+(giveOffer(i,{f:h,type:'callup',es})?'sent':'not sent, they are busy'));return}const nw=es.filter(x=>!war(i,x));nw.forEach(x=>declare(i,x));out.push(F[i].n+(nw.length?' joins the war':' is already fighting'))});msg=out.join('<br>')}
+tell(h,msg);if(h===P)ui()}
+function act(i,a,h,v){h=h===undefined?P:h;if(a==='helpall'){callAllies(h);return}if(!alive(i)||i===h)return;const s=rel(i,h),o=G.op[i][h],hh=isH(i);let m='';
 if(a==='war'){if(bound(i,h))m='You cannot attack your permanent ally.';else{declare(h,i);m='War declared!'}}
 else if(a==='peace'){if(s!=='war')m='Not at war.';else if(hh){offer(h,'peace',i,1);m='Peace proposal sent.'}else if(o+20*(strength(h)/Math.max(1,strength(i))-1)+(G.t-(G.wt[K(i,h)]||0)>40?15:0)>=-5){peace(i,h);m='Peace accepted.'}else m='They want to keep fighting.'}
 else if(a==='ally'){if(s==='war')m='They refuse while at war.';else if(s==='ally')m='Already allied.';else if(hh){offer(h,'ally',i,1);m='Alliance proposal sent.'}else if(o+F[i].k*30>=30){G.rel[K(i,h)]='ally';G.an[K(i,h)]=aname();m='Alliance formed! You can rename it in the panel.'}else m='They decline.'}
 else if(a==='break'){if(bound(i,h))m='This alliance is permanent and cannot be broken.';else if(s==='ally'){delete G.rel[K(i,h)];G.op[i][h]-=20;m='Alliance ended.'}else m='No alliance to end.'}
 else if(a==='name'){const nv=String(v||'').trim().slice(0,28);if(s!=='ally')m='You are not allied.';else if(!nv)m='Type a name first.';else{G.an[K(i,h)]=nv;m='Alliance renamed.'}}
 else if(a==='help'){const es=F.map((_,x)=>x).filter(x=>x!==i&&alive(x)&&war(h,x)&&!ally(i,x)),hk=K(i,h)+'_'+h;
-if(s!=='ally')m='You are not allied.';else if(!es.length)m='You are not at war with anyone they can fight.';else if(G.t-(G.hc[hk]||-99)<60)m='They need time to mobilise. Try again soon.';
-else{G.hc[hk]=G.t;if(hh){m=giveOffer(i,{f:h,type:'callup',es})?'Call for help sent to '+F[i].n+'.':'They are already considering another request.'}
-else if(bound(i,h)||Math.random()<Math.min(.95,.35+(o+20)/100+F[i].k*.25)){es.forEach(x=>declare(i,x));m='They answer the call and go to war with '+es.map(x=>F[x].n).join(', ')+'!'}else{G.op[i][h]-=3;m='They refuse to get involved.'}}}
+if(s!=='ally')m='You are not allied.';else if(!es.length)m='You are not at war with anyone they can fight.';
+else if(hh){if(G.t-(G.hc[hk]||-99)<15)m='Give them a moment to answer your last request.';else{G.hc[hk]=G.t;m=giveOffer(i,{f:h,type:'callup',es})?'Call for help sent to '+F[i].n+'.':'They are already considering another request.'}}
+else{const nw=es.filter(x=>!war(i,x));if(!nw.length)m='They are already fighting your enemies.';else{nw.forEach(x=>declare(i,x));m='They answer the call and go to war with '+nw.map(x=>F[x].n).join(', ')+'!'}}}
 else if(a==='gift'){if(G.gold[h]>=30){G.gold[h]-=30;G.gold[i]+=30;G.op[i][h]+=15;m='Gift accepted warmly.'}else m='You need 30 gold.'}
 tell(h,`<i>${F[i].n}:</i> ${m}`);if(h===P)ui()}
 const ac=(i,a)=>{const v=a==='name'?(($('an'+i)||{}).value||''):undefined;return NET.role==='guest'?send({k:'act',i,a,v}):act(i,a,undefined,v)};
@@ -263,7 +266,8 @@ const sl={peace:'Peace',war:'WAR',ally:'Allied'};
 const chip=j=>`<span style="white-space:nowrap"><span class=dot style="background:${F[j].c}"></span>${j===P?'You':F[j].n}</span>`;
 const lst=(i,r)=>{const a=F.map((_,j)=>j).filter(j=>j!==i&&alive(j)&&rel(i,j)===r);return a.length?a.map(chip).join(', '):'<span style="color:var(--mu)">none</span>'};
 function ui(){if($('dip').style.display==='block'&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){const e=$('dip'),st=e.scrollTop,pairs=[];for(let a=0;a<F.length;a++)for(let b=a+1;b<F.length;b++)if(alive(a)&&alive(b)&&rel(a,b)==='ally')pairs.push([a,b]);
-setH(e,'<b>Diplomacy</b><button style="float:right" onclick="tg(\'dip\')">×</button><div class=fr><b>Alliances in the world</b>'+(pairs.length?pairs.map(p=>`<div>${chip(p[0])} ↔ ${chip(p[1])} <i style="color:var(--mu)">${esc((G.an||{})[K(p[0],p[1])]||'')}</i></div>`).join(''):'<div style="color:var(--mu)">No alliances exist right now.</div>')+'</div>'+F.map((f,i)=>{if(i===P)return'';if(!alive(i))return`<div class=fr><span class=dot style="background:${f.c}"></span>${f.n} – eliminated</div>`;const s=rel(i,P),B=(a,t)=>`<button onclick="ac(${i},'${a}')">${t}</button>`;
+const anyWar=F.some((_,x)=>x!==P&&alive(x)&&war(P,x)),anyAlly=F.some((_,x)=>x!==P&&alive(x)&&ally(P,x));
+setH(e,'<b>Diplomacy</b><button style="float:right" onclick="tg(\'dip\')">×</button>'+(anyWar&&anyAlly?'<div style="margin:6px 0"><button onclick="ac('+P+',\'helpall\')" style="border-color:var(--ac)">Call all allies to war</button></div>':'')+'<div class=fr><b>Alliances in the world</b>'+(pairs.length?pairs.map(p=>`<div>${chip(p[0])} ↔ ${chip(p[1])} <i style="color:var(--mu)">${esc((G.an||{})[K(p[0],p[1])]||'')}</i></div>`).join(''):'<div style="color:var(--mu)">No alliances exist right now.</div>')+'</div>'+F.map((f,i)=>{if(i===P)return'';if(!alive(i))return`<div class=fr><span class=dot style="background:${f.c}"></span>${f.n} – eliminated</div>`;const s=rel(i,P),B=(a,t)=>`<button onclick="ac(${i},'${a}')">${t}</button>`;
 return`<div class=fr>${fl(i,28)} <b>${f.n}</b>${G.hum.includes(i)?' <span style="color:var(--ac)">(player)</span>':''} – ${sl[s]}${s==='ally'?' · <i>'+esc((G.an||{})[K(i,P)]||'Unnamed alliance')+'</i>':''}<div style="color:var(--mu)">Attitude ${Math.round(G.op[i][P])} · Towns ${towns(i).length} · Strength ${Math.round(strength(i))}</div><div>Allies: ${lst(i,'ally')}</div><div>At war with: ${lst(i,'war')}</div><div class=b>${s==='war'?B('peace','Request peace'):B('war','Declare war')}${B('ally','Propose alliance')}${bound(i,P)?'<button disabled>Permanent alliance</button>':B('break','End alliance')}${B('gift','Gift 30g')}${s==='ally'?B('help','Ask for help')+`<input id=an${i} maxlength=28 placeholder="Name this alliance" style="width:130px;background:#0d1620;color:#fff;border:1px solid #38506a;border-radius:4px;padding:2px 5px">`+B('name','Rename'):''}</div></div>`}).join(''));e.scrollTop=st}
 if($('lg').style.display==='block')setH($('lg'),'<b>Event log</b><button style="float:right" onclick="tg(\'lg\')">×</button>'+G.log.slice(0,25).map(l=>'<div>'+l+'</div>').join(''))}
 
