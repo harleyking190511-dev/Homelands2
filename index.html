@@ -26,7 +26,7 @@ button:hover{background:#2a4058}button:disabled{opacity:.4;cursor:default}
 @media(max-width:820px){#ovm{flex-direction:column}#cards{max-height:none}#rt{width:100%}}
 .cd{display:flex;gap:14px;align-items:center;border:2px solid;border-radius:10px;padding:10px;cursor:pointer;background:#111a24;text-align:left}.cd:hover{background:#1a2736}
 input{background:#1d2a38;color:var(--tx);border:1px solid #38506a;border-radius:6px;padding:8px 10px;font:inherit}
-#mc{left:8px;top:calc(218px + env(safe-area-inset-top,0px));width:330px;max-height:calc(100vh - 330px);overflow:auto;display:none}
+#mc{left:8px;top:calc(218px + env(safe-area-inset-top,0px));width:360px;max-height:calc(100vh - 330px);overflow:auto;display:none}
 #bp{left:8px;top:calc(218px + env(safe-area-inset-top,0px));width:292px;max-height:calc(100vh - 330px);overflow:auto;display:none}
 .bt{display:block;width:100%;text-align:left;margin:4px 0}.bt small{display:block;color:var(--mu);margin-top:2px;white-space:normal}.bt.on{border-color:var(--ac);background:#2a3b4e}
 #modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#lobby{max-width:720px;line-height:1.5}
@@ -41,7 +41,7 @@ input{background:#1d2a38;color:var(--tx);border:1px solid #38506a;border-radius:
 <h2>Your goal</h2><ul><li>Pick a nation and conquer every rival, or outlast them. Build up first, make friends, then choose your wars.</li></ul>
 <h2>Controls</h2><ul><li><b>Left-drag</b> to box-select your units; click one to select it</li><li><b>Right-click</b> to move, or to attack an enemy you are at war with</li><li><b>Wheel</b> zooms. <b>Arrow keys</b>, middle-drag or the minimap pan</li><li><b>B</b> build a base, <b>1–6</b> recruit, <b>A</b> select all, <b>D</b> detonate torpedoes, <b>P</b> pause</li></ul>
 <h2>Bases and units</h2><ul><li><b>Barracks</b> make soldiers and tanks, <b>Airbases</b> make drones and torpedoes, <b>HIMARS Bases</b> make artillery and rocket launchers</li><li><b>SAM Sites</b> shoot down drones, torpedoes and shells</li><li>Build bases inside your own territory</li></ul>
-<h2>Money &amp; Cash</h2><ul><li>Press <b>M</b> to open the market. Build <b>Iron, Gold, Emerald, Diamond and Ruby mines</b> (2 of each), then sell what they dig up</li><li>Ruby is the most valuable at <b>2000g</b> each. You can also buy resources, at a 30% premium</li></ul>
+<h2>Money &amp; Cash</h2><ul><li>Press <b>M</b> to open the market. Build <b>Iron, Gold, Emerald, Diamond and Ruby mines</b> (2 of each), then sell what they dig up</li><li>Ruby is the most valuable at <b>2000g</b> each. You can also buy resources, at a 30% premium</li><li><b>Trade with other nations</b>: sell them your resources for their gold, or buy theirs. Their prices drift, and allies give better deals. No trading while at war</li></ul>
 <h2>Winning land</h2><ul><li>Park soldiers or tanks beside an enemy town with no defenders to capture it, and the land around it flips</li></ul>
 <h2>Diplomacy</h2><ul><li>Declare war, ask for peace, form alliances and send gifts</li><li>Roseariea and Kempston are bound by a permanent alliance</li><li>If an ally is attacked, you choose whether to help</li><li>Name your alliances, and ask allies to join your wars</li></ul>
 <h2>Multiplayer</h2><ul><li>Host or join a room with a code to play a friend online</li></ul>
@@ -89,7 +89,7 @@ const NP={"0":[[44.8,46.9],[70.0,83.3],[119.7,124.6],[116.2,146.3],[138.6,168.0]
 let og,cells;
 function ogAt(x,y){for(const k in NP)if(pip(NP[k],x,y))return +k;return -1}
 function initOg(){og=new Int8Array(GW*GH).fill(-1);cells=F.map(()=>[]);for(let k=0;k<GW*GH;k++){const o=ogAt((k%GW+.5)*CS,((k/GW|0)+.5)*CS);og[k]=o;if(o>=0)cells[o].push(k)}nIn=cells.reduce((a,c)=>a+c.length,0)}
-function start(p,g){P=p;initOg();G={nid:0,bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),hum:g===undefined?[p]:[p,g],ov:{},ev:[],lv:0,offer:null,offerR:null,bd:0,t:0,gold:F.map((_,i)=>i===5?400:150),tech:F.map((_,i)=>i===5?2:0),rel:{},wt:{},op:F.map(()=>F.map(()=>(Math.random()-.5)*40)),towns:[],u:[],pj:[],fx:[],log:[],dead:F.map(_=>0),ct:0,ec:0,at:0,ad:0,lo:-99,an:{},hc:{}};
+function start(p,g){P=p;initOg();G={nid:0,bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:g===undefined?[p]:[p,g],ov:{},ev:[],lv:0,offer:null,offerR:null,bd:0,t:0,gold:F.map((_,i)=>i===5?400:150),tech:F.map((_,i)=>i===5?2:0),rel:{},wt:{},op:F.map(()=>F.map(()=>(Math.random()-.5)*40)),towns:[],u:[],pj:[],fx:[],log:[],dead:F.map(_=>0),ct:0,ec:0,at:0,ad:0,lo:-99,an:{},hc:{}};
 F.forEach((f,i)=>{G.towns.push({x:f.x,y:f.y,g:i,o:i,cap:1,p:60,cp:0});let k=0,tr=0;while(k<(i===5?9:5)&&tr++<4000){const c=cells[i][Math.random()*cells[i].length|0],px=(c%GW+.5)*CS,py=((c/GW|0)+.5)*CS;if(G.towns.every(t=>Math.hypot(t.x-px,t.y-py)>Math.max(6,Math.min(22,Math.sqrt(cells[i].length*CS*CS/7))))){G.towns.push({x:px,y:py,g:i,o:i,p:20+Math.random()*25|0,cp:0});k++}}
 for(let n=0;n<(i===5?12:5);n++)spawn(i,i===5?[0,0,1,1,2,3][n%6]:n<3?0:n<4?1:2)});
 for(let a=0;a<7;a++)for(let b=a+1;b<7;b++)if(!isH(a)&&!isH(b)){if(Math.random()<.15){G.rel[K(a,b)]='ally';G.an[K(a,b)]=aname()}}
@@ -143,15 +143,22 @@ function mineErr(f,k){if(!alive(f))return'Your nation has fallen.';const d=RS[k]
 function buildMine(f,k){const er=mineErr(f,k);if(er)return er;for(let n=0;n<80;n++){const c=cells[f][Math.random()*cells[f].length|0],x=(c%GW+.5)*CS,y=((c/GW|0)+.5)*CS;if(own[c]===f&&!G.mines.some(m=>Math.hypot(m.x-x,m.y-y)<8)&&!G.bases.some(b=>Math.hypot(b.x-x,b.y-y)<9)&&!G.towns.some(t=>Math.hypot(t.x-x,t.y-y)<6)){G.gold[f]-=RS[k].mc;G.mines.push({id:++G.nid,f,k,x,y});return null}}return'No free spot in your territory.'}
 function sellRes(f,k,n){const s=G.stock[f];n=Math.floor(n==='all'?s[k]:Math.min(+n,s[k]));if(!(n>0))return'You have none to sell.';s[k]-=n;G.gold[f]+=n*RS[k].p;return null}
 function buyRes(f,k,n){n=Math.floor(+n);if(!(n>0))return'Bad amount.';const c=Math.ceil(RS[k].p*1.3)*n;if(G.gold[f]<c)return`You need ${c} gold.`;G.gold[f]-=c;G.stock[f][k]+=n;return null}
-function mcDo(h,op,k,n){if(!Number.isInteger(k)||k<0||k>4)return'Bad item.';return op==='mine'?buildMine(h,k):op==='sell'?sellRes(h,k,n):op==='buy'?buyRes(h,k,n):'Bad action.'}
-function mcAct(op,k,n){if(NET.role==='guest'){send({k:'mc',op,t:k,n});return}const r=mcDo(P,op,k,n);if(r)toast(r)}
-function minesTick(){for(const m of G.mines)G.stock[m.f][m.k]+=RS[m.k].r}
+function mcDo(h,op,k,n,w){if(!Number.isInteger(k)||k<0||k>4)return'Bad item.';if(op==='tsell')return tradeSell(h,w,k,n);if(op==='tbuy')return tradeBuy(h,w,k,n);return op==='mine'?buildMine(h,k):op==='sell'?sellRes(h,k,n):op==='buy'?buyRes(h,k,n):'Bad action.'}
+function mcAct(op,k,n,w){if(NET.role==='guest'){send({k:'mc',op,t:k,n,w});return}const r=mcDo(P,op,k,n,w);if(r)toast(r)}
+function minesTick(){for(const m of G.mines)G.stock[m.f][m.k]+=RS[m.k].r;G.tmT=(G.tmT||0)+1;if(G.tmT>=20){G.tmT=0;G.tm.forEach(a=>a.forEach((v,k)=>{a[k]=Math.max(.85,Math.min(1.15,v+(Math.random()-.5)*.12+(1-v)*.1))}))}}
+/* trading with nations: they pay gold for your resources and sell theirs */
+const tPrice=(i,k,h,buy)=>{const d=RS[k],tm=G.tm[i][k],al=ally(i,h);return buy?Math.max(d.p,Math.round(d.p*(tm+.15)*(al?.93:1))):Math.round(d.p*tm*(al?1.06:1))};
+function tradeErr(i,h){if(!(i>=0)||!F[i]||!alive(i)||i===h||isH(i))return'You can only trade with AI nations.';if(war(i,h))return`${F[i].n} will not trade while at war.`;if(G.op[i][h]<-30)return`${F[i].n} dislikes you too much to trade.`;return null}
+function tradeSell(h,i,k,n){const er=tradeErr(i,h);if(er)return er;const s=G.stock[h],pr=tPrice(i,k,h,false);n=Math.floor(n==='all'?s[k]:Math.min(+n,s[k]));if(!(n>0))return'You have none to sell.';const cap=Math.floor(Math.max(0,G.gold[i]-150)/pr);if(cap<1)return`${F[i].n} cannot afford that right now.`;n=Math.min(n,cap);s[k]-=n;G.stock[i][k]+=n;G.gold[i]-=n*pr;G.gold[h]+=n*pr;G.op[i][h]+=n*.4;return`Sold ${n} ${RS[k].n} to ${F[i].n} for ${n*pr} gold.`}
+function tradeBuy(h,i,k,n){const er=tradeErr(i,h);if(er)return er;const pr=tPrice(i,k,h,true);n=Math.min(Math.floor(+n),Math.floor(G.stock[i][k]));if(!(n>0))return`${F[i].n} has no ${RS[k].n} to sell.`;if(G.gold[h]<pr*n){n=Math.floor(G.gold[h]/pr);if(n<1)return`You need ${pr} gold.`}G.gold[h]-=n*pr;G.gold[i]+=n*pr;G.stock[i][k]-=n;G.stock[h][k]+=n;G.op[i][h]+=n*.3;return`Bought ${n} ${RS[k].n} from ${F[i].n} for ${n*pr} gold.`}
 function chkMines(){for(const m of G.mines){const o=own[(m.y/CS|0)*GW+(m.x/CS|0)];if(o!==m.f&&o>=0&&alive(o)){note(`${nmc(o)} seized ${an(RS[m.k].n+' mine')} from ${nmc(m.f)}.`,[o,m.f]);m.f=o}}G.mines=G.mines.filter(m=>alive(m.f))}
-function aiMarket(f){G.stock[f].forEach((v,k)=>{if(v>=1)sellRes(f,k,'all')});if(G.gold[f]>700&&Math.random()<.2){const k=[0,0,1,1,2,3,4][Math.random()*7|0];if(!mineErr(f,k)&&G.gold[f]>RS[k].mc+300)buildMine(f,k)}}
+function aiMarket(f){G.stock[f].forEach((v,k)=>{if(v>=6)sellRes(f,k,Math.floor(v-4))});if(G.gold[f]>700&&Math.random()<.2){const k=[0,0,1,1,2,3,4][Math.random()*7|0];if(!mineErr(f,k)&&G.gold[f]>RS[k].mc+300)buildMine(f,k)}}
 function drawMine(m,s){const d=RS[m.k],r=2.6*s;X.save();X.translate(m.x,m.y);X.fillStyle='rgba(0,0,0,.45)';X.beginPath();X.arc(0,1,r*1.2,0,7);X.fill();X.strokeStyle=F[m.f].c;X.lineWidth=.5*s;X.beginPath();X.arc(0,0,r*1.2,0,7);X.stroke();X.fillStyle=d.c;X.strokeStyle='#fff';X.lineWidth=.25*s;X.beginPath();X.moveTo(0,-r);X.lineTo(r*.8,-r*.1);X.lineTo(r*.45,r*.8);X.lineTo(-r*.45,r*.8);X.lineTo(-r*.8,-r*.1);X.closePath();X.fill();X.stroke();X.restore()}
 function tgm(){const e=$('mc'),o=e.style.display==='block';$('bp').style.display='none';setBuild(null);e.style.display=o?'none':'block';if(!o)mcRender()}
-function mcRender(){const e=$('mc');if(!G||e.style.display!=='block')return;const st=G.stock[P],gd=G.gold[P]|0,mine=G.mines.filter(m=>m.f===P),inc=mine.reduce((a,m)=>a+RS[m.k].r*RS[m.k].p,0);
-setH(e,`<b>Money &amp; Cash</b><button style="float:right" onclick="tgm()">×</button><div style="color:var(--mu);margin:4px 0">Gold ${gd}. Your mines are worth about ${inc.toFixed(1)} gold/s if you sell what they dig up.</div><div class=fr><b>Market</b> <small style="color:var(--mu)">buying costs 30% more than selling</small></div>`+
+let tpn;
+function mcRender(){const e=$('mc');if(!G||e.style.display!=='block')return;const st=G.stock[P],gd=G.gold[P]|0,mine=G.mines.filter(m=>m.f===P),inc=mine.reduce((a,m)=>a+RS[m.k].r*RS[m.k].p,0),L=F.map((_,i)=>i).filter(i=>i!==P&&alive(i)&&!isH(i));if(!L.includes(tpn))tpn=L[0];
+let tr='';if(tpn!==undefined){const w=war(tpn,P),al=ally(tpn,P);tr=`<div class=fr><b>Trade with nations</b> <small style="color:var(--mu)">prices drift over time, allies give better deals</small></div><div>${L.map(i=>`<button onclick="tpn=${i};mcRender()" style="padding:3px 5px;margin:2px;${tpn===i?'border-color:var(--ac);background:#2a3b4e':''}">${fl(i,30)}</button>`).join('')}</div><div class=fr>${nmc(tpn)} · ${w?'at war':al?'allied':'at peace'} · ${G.gold[tpn]|0} gold</div>`+(w?'<div style="color:var(--mu)">They will not trade while at war.</div>':RS.map((d,k)=>`<div class=fr><span class=dot style="background:${d.c}"></span><b>${d.n}</b> · they pay ${tPrice(tpn,k,P,false)}g · they ask ${tPrice(tpn,k,P,true)}g · they have ${G.stock[tpn][k]|0}<div class=b><button onclick="mcAct('tsell',${k},1,tpn)">Sell 1</button><button onclick="mcAct('tsell',${k},'all',tpn)">Sell all (${Math.floor(st[k])})</button><button onclick="mcAct('tbuy',${k},1,tpn)">Buy 1</button><button onclick="mcAct('tbuy',${k},5,tpn)">Buy 5</button></div></div>`).join(''))}
+setH(e,`<b>Money &amp; Cash</b><button style="float:right" onclick="tgm()">×</button><div style="color:var(--mu);margin:4px 0">Gold ${gd}. Your mines are worth about ${inc.toFixed(1)} gold/s if you sell what they dig up.</div>`+tr+`<div class=fr><b>World market</b> <small style="color:var(--mu)">fixed prices, buying costs 30% more</small></div>`+
 RS.map((d,k)=>`<div class=fr><span class=dot style="background:${d.c}"></span><b>${d.n}</b> × ${st[k].toFixed(1)} · sells for ${d.p}g<div class=b><button onclick="mcAct('sell',${k},1)">Sell 1</button><button onclick="mcAct('sell',${k},'all')">Sell all (${Math.floor(st[k])*d.p}g)</button><button onclick="mcAct('buy',${k},1)">Buy 1 (${Math.ceil(d.p*1.3)}g)</button></div></div>`).join('')+
 `<div class=fr><b>Build a mine</b> <small style="color:var(--mu)">max 2 of each type</small></div>`+RS.map((d,k)=>{const n=mine.filter(m=>m.k===k).length;return`<button class=bt onclick="mcAct('mine',${k})" style="${gd<d.mc||n>=2?'opacity:.55':''}"><span class=dot style="background:${d.c}"></span><b>${d.n} mine</b> · ${d.mc}g (${n}/2)<small>Digs about 1 ${d.n.toLowerCase()} every ${Math.round(1/d.r)}s, worth ${d.p}g each.</small></button>`}).join(''))}
 /* combat */
@@ -333,12 +340,12 @@ case'offer':if(G&&F[m.f]&&(m.type!=='help'||F[m.a])&&['help','peace','ally'].inc
 case'end':if(G)endMsg(safe(m.t),safe(m.s),!!m.w)}}
 else if(NET.role==='host'){if(m.k==='join'){if(LS==='hostjoined'&&!G&&Number.isInteger(m.n)&&m.n>=0&&m.n<F.length&&m.n!==HN)startHost(HN,m.n)}else if(G)onCmd(NET.gF,m)}}
 function startHost(hn,gn){NET.gF=gn;NET.ls=0;NET.lv=-1;start(hn,gn);send({k:'start',P:gn,H:hn,s:snap()})}
-function startGuest(m){if(!Number.isInteger(m.P)||!F[m.P])return;P=m.P;initOg();UM.clear();G={t:0,gold:[],tech:[],rel:{},wt:{},op:F.map(()=>F.map(()=>0)),towns:[],u:[],pj:[],fx:[],log:[],dead:[],bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),hum:m.s.H,ov:{},ev:[],offer:null,nid:0};applySnap(m.s);speed=1;
+function startGuest(m){if(!Number.isInteger(m.P)||!F[m.P])return;P=m.P;initOg();UM.clear();G={t:0,gold:[],tech:[],rel:{},wt:{},op:F.map(()=>F.map(()=>0)),towns:[],u:[],pj:[],fx:[],log:[],dead:[],bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:m.s.H,ov:{},ev:[],offer:null,nid:0};applySnap(m.s);speed=1;
 enter('You joined the war as '+nmc(P)+'. Press B to build bases, then recruit and fight.')}
 function snap(){const g=NET.gF,r=v=>Math.round(v),s={t:+G.t.toFixed(1),pz:paused?1:0,H:G.hum,gold:G.gold.map(r),tech:G.tech.slice(),dead:G.dead.slice(),rel:G.rel,an:G.an,op:F.map((_,i)=>r(G.op[i][g])),
 T:G.towns.map(t=>[r(t.x*10),r(t.y*10),t.g,t.o,t.cap?1:0,r(t.p),r(t.cp*100),t.by===undefined?-1:t.by]),
 U:G.u.map(u=>[u.id,u.f,u.t,r(u.x*10),r(u.y*10),Math.ceil(u.hp),r(u.a*100)]),
-M:G.mines.map(m=>[m.id,m.f,m.k,r(m.x*10),r(m.y*10)]),st:G.stock[g].map(v=>+v.toFixed(2)),
+M:G.mines.map(m=>[m.id,m.f,m.k,r(m.x*10),r(m.y*10)]),st:G.stock[g].map(v=>+v.toFixed(2)),ns:G.stock.map(a=>a.map(v=>Math.floor(v))),tm:G.tm.map(a=>a.map(v=>+v.toFixed(2))),
 B:G.bases.map(b=>[b.id,b.f,b.k,r(b.x*10),r(b.y*10),Math.ceil(b.hp),r(b.b*100)]),
 PJ:G.pj.map(p=>[p.x0,p.y0,p.x1,p.y1,p.t,p.T,p.arc?1:0].map(v=>Math.round(v*100)/100)),EV:G.ev};G.ev=[];if(G.lv!==NET.lv){s.lg=G.log.slice(0,25);NET.lv=G.lv}return s}
 function applySnap(s){G.t=s.t;paused=!!s.pz;G.gold=s.gold;G.tech=s.tech;G.dead=s.dead;G.rel=s.rel||{};G.an=s.an||{};G.hum=s.H;s.op.forEach((v,i)=>G.op[i][P]=v);
@@ -346,7 +353,7 @@ let ch=G.towns.length!==s.T.length;G.towns=s.T.map((a,i)=>{const o=G.towns[i];if
 const seen=new Set();for(const a of s.U){let u=UM.get(a[0]);if(!u){u={id:a[0],f:a[1],t:a[2],x:a[3]/10,y:a[4]/10,mh:T[a[2]].hp,a:0,cd:0,ta:0,o:null,at:null};UM.set(a[0],u);G.u.push(u)}u.tx=a[3]/10;u.ty=a[4]/10;u.hp=a[5];u.a=a[6]/100;seen.add(a[0])}
 if(UM.size!==seen.size){for(const id of [...UM.keys()])if(!seen.has(id))UM.delete(id);G.u=G.u.filter(u=>seen.has(u.id));sel=sel.filter(u=>seen.has(u.id))}
 G.bases=s.B.map(a=>({id:a[0],f:a[1],k:a[2],x:a[3]/10,y:a[4]/10,hp:a[5],mh:BT[a[2]].hp,b:a[6]/100}));
-G.mines=(s.M||[]).map(a=>({id:a[0],f:a[1],k:a[2],x:a[3]/10,y:a[4]/10}));if(s.st)G.stock[P]=s.st;
+G.mines=(s.M||[]).map(a=>({id:a[0],f:a[1],k:a[2],x:a[3]/10,y:a[4]/10}));if(s.ns)G.stock=s.ns;if(s.st)G.stock[P]=s.st;if(s.tm)G.tm=s.tm;
 G.pj=s.PJ.map(a=>({x0:a[0],y0:a[1],x1:a[2],y1:a[3],t:a[4],T:a[5],arc:a[6]}));
 for(const e of s.EV||[]){if(e[0]==='b')boom(e[1],e[2],e[3],e[4]);else if(e[0]==='t'){G.fx.push({k:'tr',x:e[1],y:e[2],x2:e[3],y2:e[4],t:.12,T:.12,w:e[5]})}else if(e[0]==='s')G.fx.push({k:'sam',x:e[1],y:e[2],x2:e[3],y2:e[4],t:.3,T:.3})}
 if(s.lg)G.log=s.lg.map(safe)}
@@ -356,7 +363,7 @@ function onCmd(h,m){if(!G||G.over||G.dead[h]||!m)return;const mp=()=>new Map(G.u
 switch(m.k){
 case'rec':if(Number.isInteger(m.t)&&m.t>=0&&m.t<T.length){const r=recruit(h,m.t);if(r!==true)tell(h,recMsg(r,m.t))}break;
 case'bld':if(Number.isInteger(m.t)&&m.t>=0&&m.t<BT.length){const er=placeBase(h,m.t,+m.x,+m.y);if(er)tell(h,er)}break;
-case'mc':if(typeof m.op==='string'){const r=mcDo(h,m.op,m.t,m.n==='all'?'all':+m.n);if(r)tell(h,r)}break;
+case'mc':if(typeof m.op==='string'){const r=mcDo(h,m.op,m.t,m.n==='all'?'all':+m.n,Number.isInteger(m.w)&&F[m.w]?m.w:-1);if(r)tell(h,r)}break;
 case'upg':upg(h);break;
 case'ord':{if(!Array.isArray(m.o))break;const U2=mp(),tv=U2.get(m.at);for(const o of m.o.slice(0,80)){if(!Array.isArray(o))continue;const u=U2.get(o[0]);if(!u||u.f!==h||u.hp<=0)continue;
 if(o.length===1){if(tv&&tv.hp>0&&war(h,tv.f)&&!(tv.t===3&&(u.t===1||ar(u)))){u.at=tv;u.o=null}}else{const x=+o[1],y=+o[2];if(isFinite(x)&&isFinite(y)){u.at=null;u.o={x,y}}}}break}
