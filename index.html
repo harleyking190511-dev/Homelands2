@@ -32,6 +32,22 @@ input{background:#1d2a38;color:var(--tx);border:1px solid #38506a;border-radius:
 #modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#lobby{max-width:720px;line-height:1.5}
 .code{font:700 44px ui-monospace,monospace;letter-spacing:10px;color:var(--ac);margin:6px 0}.cd.dis{opacity:.3;pointer-events:none}
 #tip{position:fixed;pointer-events:none;background:#000c;padding:3px 7px;border-radius:4px;font-size:12px;display:none}
+
+/* Homelands2 accounts / points / trophies */
+#accountDock{position:fixed;z-index:80;right:12px;top:12px;display:none;gap:8px;align-items:center}
+#accountDock button,#accountLayer button{border:1px solid #425365;background:#172330;color:#edf4fb;border-radius:7px;padding:9px 12px;font:600 13px system-ui;cursor:pointer}
+#accountDock button:hover,#accountLayer button:hover{border-color:#f5b335}
+#accountDock .accountChip{background:#111c27dd;border:1px solid #3a4b5c;border-radius:9px;padding:8px 11px;color:#fff;cursor:pointer}
+#accountLayer{position:fixed;inset:0;z-index:1000;background:rgba(3,7,12,.94);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#accountCard{width:min(520px,100%);max-height:94vh;overflow:auto;background:#101923;border:1px solid #344657;border-radius:16px;padding:22px;box-shadow:0 20px 70px #000a}
+#accountCard h1{font-size:24px;letter-spacing:1px;margin:0 0 5px;color:#f5b335}#accountCard h2{font-size:18px;margin:0 0 12px}
+#accountCard p{color:#9eafbf;line-height:1.5}#accountCard input{display:block;width:100%;padding:12px;margin:8px 0 12px;background:#08111a;border:1px solid #344657;border-radius:7px;color:#fff;font:14px system-ui}
+#accountCard label{display:block;color:#c5d1dc;margin-top:10px;font-size:12px}#accountCard .tabs{display:flex;gap:8px;margin:15px 0}#accountCard .tabs button.active{border-color:#f5b335;color:#f5b335}
+#accountCard .primary{background:#f5b335;color:#15191d;border-color:#f5b335;font-weight:800}#accountCard .muted{font-size:11px;color:#8192a2}#accountCard .error{color:#ff8c8c;min-height:18px;font-size:12px}
+#accountProfile{display:none}#accountProfile .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}#accountProfile .stat{background:#0a121b;border:1px solid #2c3c4b;border-radius:9px;padding:12px;text-align:center}#accountProfile .stat b{display:block;font-size:22px;color:#f5b335}#accountProfile .trophy{display:inline-block;background:#202d39;border:1px solid #4a5c6c;border-radius:7px;padding:7px 9px;margin:4px;font-size:12px}
+#ownerPanel{display:none;margin-top:14px;border-top:1px solid #344657;padding-top:14px}#ownerPanel select,#ownerPanel input{width:100%;padding:9px;background:#08111a;color:#fff;border:1px solid #344657;border-radius:6px;margin:6px 0}
+#accountNotice{font-size:11px;color:#e2bd72;background:#332915;border:1px solid #6b5427;padding:9px;border-radius:7px;margin-top:14px}
+@media(max-width:650px){#accountDock{top:auto;bottom:145px;right:8px}#accountDock .accountChip{font-size:11px;padding:6px 8px}#accountDock button{padding:7px 9px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" class="pn"></div><div id="pw" class="pn"></div><div id="toast" class="pn"></div><div id="dip" class="pn"></div><div id="lg" class="pn"></div><div id="bp" class="pn"></div><div id="mc" class="pn"></div>
@@ -45,9 +61,63 @@ input{background:#1d2a38;color:var(--tx);border:1px solid #38506a;border-radius:
 <h2>Winning land</h2><ul><li>Armies cannot enter another nation's land unless you are at war with it or allied. Units caught inside after peace is made walk home</li><li>Park soldiers or tanks beside an enemy town with no defenders to capture it, and the land around it flips</li></ul>
 <h2>Diplomacy</h2><ul><li>Declare war, ask for peace, form alliances and send gifts</li><li>Roseariea and Kempston are bound by a permanent alliance</li><li>If an ally is attacked, you choose whether to help</li><li>Name your alliances, and ask allies to join your wars</li></ul>
 <h2>Multiplayer</h2><ul><li>Host or join a room with a code to play a friend online</li></ul>
+
 </div><div id="rt"><div id="modes"></div><div id="lobby"></div><div id="cards"></div></div></div></div>
+<div id="accountDock"><div class="accountChip" onclick="openAccountProfile()"><b id="dockName">Player</b> · <span id="dockPoints">0</span> pts</div><button onclick="openAccountProfile()">Profile</button><button onclick="accountLogout()">Log out</button></div>
+<div id="accountLayer"><div id="accountCard">
+  <div id="accountAuth">
+    <h1>HOMELANDS II</h1><h2>Player accounts</h2><p>Create an account to keep a local player profile, points and trophies in this browser.</p>
+    <div class="tabs"><button id="loginTab" class="active" onclick="showAccountForm('login')">Log in</button><button id="signupTab" onclick="showAccountForm('signup')">Create account</button></div>
+    <form id="accountForm" onsubmit="submitAccountForm(event)">
+      <label>Username</label><input id="accountUsername" autocomplete="username" maxlength="20" required placeholder="Choose a username">
+      <div id="signupFields" style="display:none"><label>Email address</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <label>Password</label><input id="accountPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
+      <div class="error" id="accountError"></div><button class="primary" id="accountSubmit" type="submit">Log in</button>
+    </form>
+    <div id="accountNotice">Starter build: accounts and progress are stored in this browser only. They do not sync between computers yet. CY4N owner access is not securely verified until an online authentication service is connected.</div>
+  </div>
+  <div id="accountProfile">
+    <h1 id="profileName">Player</h1><p id="profileRole">Homelands II player</p>
+    <div class="statgrid"><div class="stat"><b id="profilePoints">0</b>Points</div><div class="stat"><b id="profileWins">0</b>Wins</div><div class="stat"><b id="profileGames">0</b>Games</div></div>
+    <h2>Trophies</h2><div id="profileTrophies"></div>
+    <div id="ownerPanel"><h2>CY4N owner controls</h2><p class="muted">Manage accounts saved in this browser.</p><label>Player account</label><select id="adminTarget"></select><label>Points adjustment</label><input id="adminPoints" type="number" value="100"><button onclick="adminAwardPoints()">Apply points</button><label>Trophy to award</label><select id="adminTrophy"><option value="First Steps">First Steps</option><option value="Victor">Victor</option><option value="Builder">Builder</option><option value="Conqueror">Conqueror</option><option value="Eliminator">Eliminator</option></select><button onclick="adminAwardTrophy()">Award trophy</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><button onclick="closeAccountProfile()">Back to game</button><button onclick="accountLogout()">Log out</button></div>
+  </div>
+</div></div>
+
 <script>(function(){const u=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];let i=0;window.PEERSRC='loading';
 function n(){if(typeof Peer!=='undefined'){window.PEERSRC='ok';return}if(i>=u.length){window.PEERSRC='failed';return}const s=document.createElement('script');s.src=u[i++];s.onload=()=>{window.PEERSRC='ok'};s.onerror=n;document.head.appendChild(s)}n()})()</script>
+<script>
+/* Local account starter. For real cross-device multiplayer accounts, replace this storage layer with server authentication. */
+const OWNER_EMAIL='harleyking190511@gmail.com', ACCOUNT_STORE='homelands2_accounts_v1', SESSION_STORE='homelands2_session_v1';
+let accountMode='login', currentAccount=null;
+var SIXS={built:0,kills:0,taken:0,reported:false};
+const readAccounts=()=>{try{return JSON.parse(localStorage.getItem(ACCOUNT_STORE)||'{}')}catch(e){return {}}};
+const writeAccounts=a=>localStorage.setItem(ACCOUNT_STORE,JSON.stringify(a));
+const cleanName=s=>String(s||'').trim().replace(/[^a-zA-Z0-9_-]/g,'').slice(0,20);
+async function passwordDigest(s){const bytes=new TextEncoder().encode(s);const hash=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function showAccountForm(mode){accountMode=mode;document.getElementById('accountAuth').style.display='';document.getElementById('accountProfile').style.display='none';document.getElementById('loginTab').classList.toggle('active',mode==='login');document.getElementById('signupTab').classList.toggle('active',mode==='signup');document.getElementById('signupFields').style.display=mode==='signup'?'':'none';document.getElementById('accountEmail').required=mode==='signup';document.getElementById('accountSubmit').textContent=mode==='signup'?'Create account':'Log in';document.getElementById('accountError').textContent='';document.getElementById('accountPassword').value='';}
+async function submitAccountForm(e){e.preventDefault();const username=cleanName(document.getElementById('accountUsername').value),key=username.toLowerCase(),password=document.getElementById('accountPassword').value,err=document.getElementById('accountError');err.textContent='';if(username.length<3){err.textContent='Username must be at least 3 characters.';return}if(password.length<6){err.textContent='Password must be at least 6 characters.';return}const accounts=readAccounts(),digest=await passwordDigest(password);
+ if(accountMode==='signup'){const email=document.getElementById('accountEmail').value.trim().toLowerCase();if(!email){err.textContent='Enter an email address.';return}if(accounts[key]){err.textContent='That username is already registered.';return}const isOwner=key==='cy4n'&&email===OWNER_EMAIL;if(key==='cy4n'&&!isOwner){err.textContent='CY4N is reserved for the owner account.';return}if(email===OWNER_EMAIL&&!isOwner){err.textContent='The owner account must use the username CY4N.';return}const a={username,email,password:digest,owner:isOwner,points:0,wins:0,games:0,trophies:[],stats:{kills:0,towns:0,built:0}};accounts[key]=a;writeAccounts(accounts);loginAs(key,a);}
+ else{const a=accounts[key];if(!a||a.password!==digest){err.textContent='Username or password is incorrect.';return}loginAs(key,a)}
+}
+function loginAs(key,a){currentAccount=key;localStorage.setItem(SESSION_STORE,key);document.getElementById('accountLayer').style.display='none';document.getElementById('accountDock').style.display='flex';refreshAccountDock();}
+function restoreAccount(){const key=localStorage.getItem(SESSION_STORE),a=key&&readAccounts()[key];if(a)loginAs(key,a);else{document.getElementById('accountLayer').style.display='flex';showAccountForm('login')}}
+function accountLogout(){currentAccount=null;localStorage.removeItem(SESSION_STORE);document.getElementById('accountDock').style.display='none';document.getElementById('accountLayer').style.display='flex';showAccountForm('login')}
+function refreshAccountDock(){const a=currentAccount&&readAccounts()[currentAccount];if(!a)return;document.getElementById('dockName').textContent=a.owner?'CY4N':a.username;document.getElementById('dockPoints').textContent=a.points||0}
+function openAccountProfile(){const a=currentAccount&&readAccounts()[currentAccount];if(!a)return;document.getElementById('accountLayer').style.display='flex';document.getElementById('accountAuth').style.display='none';document.getElementById('accountProfile').style.display='';document.getElementById('profileName').textContent=a.owner?'CY4N':a.username;document.getElementById('profileRole').textContent=a.owner?'Mighty Owner Account':'Homelands II player';document.getElementById('profilePoints').textContent=a.points||0;document.getElementById('profileWins').textContent=a.wins||0;document.getElementById('profileGames').textContent=a.games||0;document.getElementById('profileTrophies').innerHTML=(a.trophies||[]).length?(a.trophies||[]).map(t=>'<span class="trophy">🏆 '+escapeAccountText(t)+'</span>').join(''):'<p class="muted">No trophies yet. Play games to earn them.</p>';document.getElementById('ownerPanel').style.display=a.owner?'':'none';if(a.owner)fillAdminTargets()}
+function closeAccountProfile(){document.getElementById('accountLayer').style.display='none'}
+function escapeAccountText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fillAdminTargets(){const sel=document.getElementById('adminTarget'),accounts=readAccounts(),old=sel.value;sel.innerHTML=Object.keys(accounts).map(k=>'<option value="'+escapeAccountText(k)+'">'+escapeAccountText(accounts[k].username)+'</option>').join('');if(accounts[old])sel.value=old}
+function adminAwardPoints(){const me=readAccounts()[currentAccount];if(!me||!me.owner)return;const accounts=readAccounts(),target=document.getElementById('adminTarget').value,delta=Number(document.getElementById('adminPoints').value);if(!accounts[target]||!Number.isFinite(delta))return;accounts[target].points=Math.max(0,(accounts[target].points||0)+Math.trunc(delta));writeAccounts(accounts);openAccountProfile();}
+function adminAwardTrophy(){const me=readAccounts()[currentAccount];if(!me||!me.owner)return;const accounts=readAccounts(),target=document.getElementById('adminTarget').value,t=document.getElementById('adminTrophy').value;if(!accounts[target])return;accounts[target].trophies=accounts[target].trophies||[];if(!accounts[target].trophies.includes(t))accounts[target].trophies.push(t);writeAccounts(accounts);openAccountProfile()}
+function addTrophy(a,t){a.trophies=a.trophies||[];if(!a.trophies.includes(t))a.trophies.push(t)}
+function sixReport(victory){if(!currentAccount||SIXS.reported)return;SIXS.reported=true;const accounts=readAccounts(),a=accounts[currentAccount];if(!a)return;a.games=(a.games||0)+1;if(victory)a.wins=(a.wins||0)+1;const kills=SIXS.kills||0,towns=SIXS.taken||0,built=SIXS.built||0;a.stats=a.stats||{kills:0,towns:0,built:0};a.stats.kills+=kills;a.stats.towns+=towns;a.stats.built+=built;a.points=(a.points||0)+(victory?150:25)+kills*2+towns*20+built*2;addTrophy(a,'First Steps');if(victory)addTrophy(a,'Victor');if(a.stats.built>=10)addTrophy(a,'Builder');if(a.stats.towns>=5)addTrophy(a,'Conqueror');if(a.stats.kills>=10)addTrophy(a,'Eliminator');writeAccounts(accounts);refreshAccountDock();}
+function sixTick(){refreshAccountDock()}
+function resetSixStats(){SIXS.built=0;SIXS.kills=0;SIXS.taken=0;SIXS.reported=false}
+window.addEventListener('load',restoreAccount);
+</script>
 <script>
 const $=i=>document.getElementById(i),cv=$('c'),X=cv.getContext('2d'),mm=$('mm'),M=mm.getContext('2d');let W,H;
 function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
@@ -89,7 +159,7 @@ const NP={"0":[[44.8,46.9],[70.0,83.3],[119.7,124.6],[116.2,146.3],[138.6,168.0]
 let og,cells;
 function ogAt(x,y){for(const k in NP)if(pip(NP[k],x,y))return +k;return -1}
 function initOg(){og=new Int8Array(GW*GH).fill(-1);cells=F.map(()=>[]);for(let k=0;k<GW*GH;k++){const o=ogAt((k%GW+.5)*CS,((k/GW|0)+.5)*CS);og[k]=o;if(o>=0)cells[o].push(k)}nIn=cells.reduce((a,c)=>a+c.length,0)}
-function start(p,g){P=p;initOg();G={nid:0,bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:g===undefined?[p]:[p,g],ov:{},ev:[],lv:0,offer:null,offerR:null,bd:0,t:0,gold:F.map((_,i)=>i===5?400:150),tech:F.map((_,i)=>i===5?2:0),rel:{},wt:{},op:F.map(()=>F.map(()=>(Math.random()-.5)*40)),towns:[],u:[],pj:[],fx:[],log:[],dead:F.map(_=>0),ct:0,ec:0,at:0,ad:0,lo:-99,an:{},hc:{}};
+function start(p,g){resetSixStats();P=p;initOg();G={nid:0,bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:g===undefined?[p]:[p,g],ov:{},ev:[],lv:0,offer:null,offerR:null,bd:0,t:0,gold:F.map((_,i)=>i===5?400:150),tech:F.map((_,i)=>i===5?2:0),rel:{},wt:{},op:F.map(()=>F.map(()=>(Math.random()-.5)*40)),towns:[],u:[],pj:[],fx:[],log:[],dead:F.map(_=>0),ct:0,ec:0,at:0,ad:0,lo:-99,an:{},hc:{}};
 F.forEach((f,i)=>{G.towns.push({x:f.x,y:f.y,g:i,o:i,cap:1,p:60,cp:0});let k=0,tr=0;while(k<(i===5?9:5)&&tr++<4000){const c=cells[i][Math.random()*cells[i].length|0],px=(c%GW+.5)*CS,py=((c/GW|0)+.5)*CS;if(G.towns.every(t=>Math.hypot(t.x-px,t.y-py)>Math.max(6,Math.min(22,Math.sqrt(cells[i].length*CS*CS/7))))){G.towns.push({x:px,y:py,g:i,o:i,p:20+Math.random()*25|0,cp:0});k++}}
 for(let n=0;n<(i===5?12:5);n++)spawn(i,i===5?[0,0,1,1,2,3][n%6]:n<3?0:n<4?1:2)});
 for(let a=0;a<7;a++)for(let b=a+1;b<7;b++)if(!isH(a)&&!isH(b)){if(Math.random()<.15){G.rel[K(a,b)]='ally';G.an[K(a,b)]=aname()}}
@@ -104,7 +174,7 @@ function tg(id){const e=$(id),o=e.style.display==='block';$('dip').style.display
 /* territory: every cell belongs to the owner of its nearest town */
 function terr(){own=own||new Int8Array(GW*GH);own.fill(-1);for(let k=0;k<GW*GH;k++){const px=(k%GW+.5)*CS,py=((k/GW|0)+.5)*CS;const g=og[k];if(g<0)continue;let b=1e9,o=-1;for(const t of G.towns){if(t.g!==g)continue;const d=(t.x-px)**2+(t.y-py)**2;if(d<b){b=d;o=t.o}}own[k]=o}
 const im=tcx.createImageData(GW,GH),D=im.data;for(let k=0;k<GW*GH;k++){const o=own[k];if(o<0)continue;const i=k%GW,e=(i>0&&own[k-1]!==o)||(i<GW-1&&own[k+1]!==o)||own[k-GW]!==o||own[k+GW]!==o,c=F[o].rgb;D.set([c[0],c[1],c[2],e?240:100],k*4)}tcx.putImageData(im,0,0)}
-function spawn(f,t,h){const ts=towns(f);if(!ts.length)return;h=h||ts[Math.random()*ts.length|0];G.u.push({id:++G.nid,f,t,x:h.x+(Math.random()-.5)*9,y:h.y+(Math.random()-.5)*9,hp:T[t].hp,mh:T[t].hp,a:Math.random()*6,cd:Math.random(),ta:0,o:null,at:null,e:null,ed:1e9})}
+function spawn(f,t,h){if(f===P&&G&&G.t>2&&typeof SIXS==='object')SIXS.built++;const ts=towns(f);if(!ts.length)return;h=h||ts[Math.random()*ts.length|0];G.u.push({id:++G.nid,f,t,x:h.x+(Math.random()-.5)*9,y:h.y+(Math.random()-.5)*9,hp:T[t].hp,mh:T[t].hp,a:Math.random()*6,cd:Math.random(),ta:0,o:null,at:null,e:null,ed:1e9})}
 const canRec=(f,t)=>G.bases.some(b=>b.f===f&&b.b>=1&&BT[b.k].u.includes(t));
 /* humans (and every HIMARS) must recruit at a finished base of the right kind; AI factions otherwise spawn from towns */
 function recruit(f,t){const c=T[t].g;if(!alive(f)||units(f).length>=100)return'army';let h=null;if(isH(f)||t===5){const cand=G.bases.filter(b=>b.f===f&&b.b>=1&&BT[b.k].u.includes(t));if(!cand.length)return'base';h=cand[Math.random()*cand.length|0]}if(G.gold[f]<c)return'gold';G.gold[f]-=c;spawn(f,t,h);return true}
@@ -184,12 +254,12 @@ PC.set(key,{t:G.t,wp:wp||[]});if(PC.size>400)PC.clear();return wp||[]}
 const mul=(u,v)=>v.t===1&&u.t===0?.45:v.t===3&&u.t===0?.7:v.t===1&&u.t===3?1.4:v.t===0&&u.t===1?1.2:1;
 function boom(x,y,r,big){ev(['b',+x.toFixed(1),+y.toFixed(1),+r.toFixed(1),big?1:0]);const F2=G.fx;F2.push({k:'e',x,y,r:r*2.2,t:.55,T:.55});if(F2.length<450){for(let i=0;i<(big?6:2);i++)F2.push({k:'sm',x:x+(Math.random()-.5)*r,y:y+(Math.random()-.5)*r,vx:(Math.random()-.5)*3,vy:-Math.random()*3,r:r*.5,t:1.6,T:1.6});F2.push({k:'w',x,y,r:r*.45,t:25,T:25})}
 if(big&&Math.hypot(x-cam.x,y-cam.y)<220/cam.z)shake=Math.min(5,shake+r*.3)}
-function hit(v,d){v.hp-=d;if(v.hp<=0&&!v.dead){v.dead=1;boom(v.x,v.y,v.t===1?7:4,v.t===1)}}
-function splash(f,x,y,r,d,air){for(const v of G.u){if(v.hp<=0||v.f===f||!war(f,v.f)||(v.t===3&&!air))continue;const e=Math.hypot(v.x-x,v.y-y);if(e<r)hit(v,d*(1-.6*e/r))}for(const b of G.bases){if(b.f===f||!war(f,b.f))continue;const e=Math.hypot(b.x-x,b.y-y);if(e<r+4)b.hp-=d*(1-.5*e/(r+4))*.8}}
+function hit(v,d,src){v.hp-=d;if(v.hp<=0&&!v.dead){v.dead=1;if(src===P&&typeof SIXS==='object')SIXS.kills++;boom(v.x,v.y,v.t===1?7:4,v.t===1)}}
+function splash(f,x,y,r,d,air){for(const v of G.u){if(v.hp<=0||v.f===f||!war(f,v.f)||(v.t===3&&!air))continue;const e=Math.hypot(v.x-x,v.y-y);if(e<r)hit(v,d*(1-.6*e/r),f)}for(const b of G.bases){if(b.f===f||!war(f,b.f))continue;const e=Math.hypot(b.x-x,b.y-y);if(e<r+4)b.hp-=d*(1-.5*e/(r+4))*.8}}
 function blast(u){splash(u.f,u.x,u.y,17,T[4].d*(1+.2*G.tech[u.f]),true);G.towns.forEach(t=>{if(war(u.f,t.o)&&Math.hypot(t.x-u.x,t.y-u.y)<17)t.p=Math.max(5,t.p*.75)});boom(u.x,u.y,11,true);u.hp=0}
 function detonate(){const l=sel.filter(u=>u.t===4&&u.hp>0);if(NET.role==='guest'){if(l.length)send({k:'det',ids:l.map(u=>u.id)});return}l.forEach(blast)}
 function fire(u,e){const S=T[u.t],d=S.d*(1+.2*G.tech[u.f]);u.a=Math.atan2(e.y-u.y,e.x-u.x);
-if(u.t<2){if(Math.random()<(u.t?.9:.75))hit(e,d*mul(u,e));{const x2=e.x+(Math.random()-.5)*2,y2=e.y+(Math.random()-.5)*2,w=u.t?1.8:.7;G.fx.push({k:'tr',x:u.x,y:u.y,x2,y2,t:.12,T:.12,w});ev(['t',+u.x.toFixed(1),+u.y.toFixed(1),+x2.toFixed(1),+y2.toFixed(1),w])}G.fx.push({k:'m',x:u.x+Math.cos(u.a)*3,y:u.y+Math.sin(u.a)*3,t:.1,T:.1})}
+if(u.t<2){if(Math.random()<(u.t?.9:.75))hit(e,d*mul(u,e),u.f);{const x2=e.x+(Math.random()-.5)*2,y2=e.y+(Math.random()-.5)*2,w=u.t?1.8:.7;G.fx.push({k:'tr',x:u.x,y:u.y,x2,y2,t:.12,T:.12,w});ev(['t',+u.x.toFixed(1),+u.y.toFixed(1),+x2.toFixed(1),+y2.toFixed(1),w])}G.fx.push({k:'m',x:u.x+Math.cos(u.a)*3,y:u.y+Math.sin(u.a)*3,t:.1,T:.1})}
 else if(u.t===5){for(let i=0;i<4;i++)G.pj.push({f:u.f,x0:u.x,y0:u.y,x1:e.x+(Math.random()-.5)*14,y1:e.y+(Math.random()-.5)*14,t:-i*.2,T:Math.max(1,dist(u,e)/70),d,r:8,arc:1,air:0})}
 else if(u.t===2)G.pj.push({f:u.f,x0:u.x,y0:u.y,x1:e.x+(Math.random()-.5)*8,y1:e.y+(Math.random()-.5)*8,t:0,T:Math.max(.9,dist(u,e)/55),d,r:9,arc:1,air:0});
 else G.pj.push({f:u.f,x0:u.x,y0:u.y,x1:e.x,y1:e.y,t:0,T:.5,d,r:7,arc:0,air:0})}
@@ -214,10 +284,10 @@ const ks=Object.keys(en);let b=ks[0];ks.forEach(k=>{if(en[k]>en[b])b=k});const d
 G.ec+=dt;if(G.ec>=1){G.ec=0;minesTick();F.forEach((_,f)=>{if(!alive(f))return;const ts=towns(f);ts.forEach(t=>t.p=Math.min(80,t.p+.3));G.gold[f]+=ts.reduce((s,t)=>s+t.p,0)*hb(f)*(f===5?1.6:1);if(!ts.length)kill(f,-1)});
 if(!G.over){G.hum.forEach(h=>{if(G.ov[h])return;if(G.dead[h])fin(h,'DEFEAT','Your last town has fallen.');else if(F.every((_,f)=>f===h||G.dead[f]||(isH(f)&&ally(f,h))))fin(h,'VICTORY','Every rival nation has been conquered. The whole map is yours.')});if(G.hum.every(h=>G.ov[h]))G.over=1}}
 G.at+=dt;if(G.at>2.5){G.at=0;F.forEach((_,f)=>!isH(f)&&ai(f))}G.ad+=dt;if(G.ad>12){G.ad=0;F.forEach((_,f)=>!isH(f)&&aiDip(f))}}
-function take(t,w){const o=t.o;t.o=w;t.cp=0;t.p=Math.max(10,t.p*.7);note(`${nmc(w)} captured a town from ${nmc(o)}.`,[w,o]);if(!towns(o).length)kill(o,w)}
+function take(t,w){if(w===P&&typeof SIXS==='object')SIXS.taken++;const o=t.o;t.o=w;t.cp=0;t.p=Math.max(10,t.p*.7);note(`${nmc(w)} captured a town from ${nmc(o)}.`,[w,o]);if(!towns(o).length)kill(o,w)}
 function kill(f,w){if(G.dead[f])return;G.dead[f]=1;G.bases=G.bases.filter(b=>b.f!==f);G.mines=G.mines.filter(m=>m.f!==f);G.u=G.u.filter(u=>u.f!==f);sel=sel.filter(u=>u.f===P);if(w>=0){G.gold[w]+=G.gold[f]/2}G.gold[f]=0;F.forEach((_,c)=>delete G.rel[K(f,c)]);note(`${nmc(f)} has been wiped out!`,true)}
 function fin(h,t,s){G.ov[h]=1;const o=G.hum.some(x=>!G.ov[x]);if(h===P)endMsg(t,s,o);else send({k:'end',t,s,w:o?1:0})}
-function endMsg(t,s,other){const o=$('ov');o.style.display='flex';o.innerHTML=`<h1>${t}</h1><div>${s}</div><div>${other?'<button onclick="$(\'ov\').style.display=\'none\'">Keep watching</button> ':''}<button onclick="location.reload()">${NET.role==='sp'?'Play again':'Leave game'}</button></div>`}
+function endMsg(t,s,other){if((t==='VICTORY'||t==='DEFEAT')&&typeof sixReport==='function')sixReport(t==='VICTORY');const o=$('ov');o.style.display='flex';o.innerHTML=`<h1>${t}</h1><div>${s}</div><div>${other?'<button onclick="$(\'ov\').style.display=\'none\'">Keep watching</button> ':''}<button onclick="location.reload()">${NET.role==='sp'?'Play again':'Leave game'}</button></div>`}
 /* AI */
 function ai(f){if(!alive(f))return;const U=units(f),ts=towns(f);if(!ts.length)return;if(U.length<6+ts.length*2){const L=[0,0,0,1,1,2,3,4];if(G.bases.some(b=>b.f===f&&b.k===2&&b.b>=1))L.push(5,5);recruit(f,L[Math.random()*L.length|0])}aiBuild(f);aiMarket(f);if(G.gold[f]>200+90*G.tech[f])upg(f);
 const foes=F.map((_,i)=>i).filter(i=>i!==f&&alive(i)&&war(f,i));
@@ -315,7 +385,7 @@ G.u.forEach(u=>{M.fillStyle=u.f===P?'#fff':F[u.f].c;M.fillRect(u.x*sx,u.y*sx,u.f
 const mil=f=>units(f).reduce((a,u)=>a+T[u.t].g*u.hp/u.mh,0)*(1+.2*G.tech[f]),inc=f=>towns(f).reduce((a,t)=>a+t.p,0)*hb(f)*(f===5?1.6:1)+G.mines.filter(m=>m.f===f).reduce((a,m)=>a+RS[m.k].r*RS[m.k].p,0);
 function pw(){pw.c=(pw.c||0)+1;if(pw.c%3!==1)return;const L=F.map((_,i)=>i).filter(alive),M=L.map(mil),E=L.map(inc),mx=Math.max(1,...M),ex=Math.max(1,...E),m=mil(P),e=inc(P),rk=(a,v)=>a.filter(x=>x>v+1e-9).length+1,tot=L.map((_,i)=>M[i]/mx+E[i]/ex);
 $('pw').innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${fl(P,50)}<div><b style="color:${F[P].c}">${F[P].n}</b><div style="color:var(--mu);font-size:11px">Overall power #${rk(tot,m/mx+e/ex)} of ${L.length}</div></div></div>`+[['Military',m,mx,M,Math.round(m)+' pts'],['Economy',e,ex,E,'+'+e.toFixed(1)+' gold/s']].map(r=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>${r[0]}</span><span>${r[4]} · #${rk(r[3],r[1])}</span></div><div style="height:7px;background:#243242;border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,r[1]/r[2]*100)}%;background:${F[P].c}"></div></div></div>`).join('')}
-function hud(){pw();const ts=towns(P),n=own?own.reduce((s,o)=>s+(o===P),0):0;$('hud').innerHTML=`<b style="color:${F[P].c}">${F[P].n}</b><span>Gold ${G.gold[P]|0}</span><span>Towns ${ts.length}/${G.towns.length}</span><span>Land ${Math.round(n/nIn*100)}%</span><span>Army ${units(P).length}</span><span>Bases ${G.bases.filter(b=>b.f===P).length}</span><span>Mines ${G.mines.filter(m=>m.f===P).length}</span>${NET.role!=='sp'?`<span style="color:var(--ac)">Online · room ${NET.code}</span>`:''}<span>${paused?'PAUSED':''}</span>`;
+function hud(){pw();if(typeof sixTick==='function')sixTick();const ts=towns(P),n=own?own.reduce((s,o)=>s+(o===P),0):0;$('hud').innerHTML=`<b style="color:${F[P].c}">${F[P].n}</b><span>Gold ${G.gold[P]|0}</span><span>Towns ${ts.length}/${G.towns.length}</span><span>Land ${Math.round(n/nIn*100)}%</span><span>Army ${units(P).length}</span><span>Bases ${G.bases.filter(b=>b.f===P).length}</span><span>Mines ${G.mines.filter(m=>m.f===P).length}</span>${NET.role!=='sp'?`<span style="color:var(--ac)">Online · room ${NET.code}</span>`:''}<span>${paused?'PAUSED':''}</span>`;
 $('tl').textContent=G.tech[P];$('tc').textContent=G.tech[P]>=6?'MAX':80*(G.tech[P]+1)+'g';$('sp').textContent=speed;T.forEach((t,i)=>{const b=$('rb'+i);if(b)b.style.opacity=canRec(P,i)&&G.gold[P]>=t.g?'':'.5';if(b)b.title=canRec(P,i)?'':'Needs: '+BT.filter(d=>d.u.includes(i)).map(d=>d.n).join(' or ')});bpRender();mcRender();const nt=sel.filter(u=>u.t===4).length;$('db').textContent='Detonate [D] ('+nt+')';$('db').disabled=!nt}
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{if(NET.role==='guest')gtick(dt);else if(!paused&&!G.over)for(let i=0;i<speed;i++)sim(dt);if(NET.role==='host'&&NET.conn&&NET.conn.open&&t-NET.ls>=100){NET.ls=t;send({k:'snap',s:snap()})}G.fx.forEach(e=>e.t-=dt);G.fx=G.fx.filter(e=>e.t>0);const v=350*dt/cam.z;if(keys.ArrowUp)cam.y-=v;if(keys.ArrowDown)cam.y+=v;if(keys.ArrowLeft)cam.x-=v;if(keys.ArrowRight)cam.x+=v;clamp();draw();if(fr++%10==0)hud();if(fr%30==0)ui()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 /* ---------- multiplayer: host runs the simulation, the guest sends commands and renders snapshots ---------- */
@@ -366,7 +436,7 @@ case'offer':if(G&&F[m.f]){let o=null;if(m.type==='peace'||m.type==='ally')o={f:m
 case'end':if(G)endMsg(safe(m.t),safe(m.s),!!m.w)}}
 else if(NET.role==='host'){if(m.k==='join'){if(LS==='hostjoined'&&!G&&Number.isInteger(m.n)&&m.n>=0&&m.n<F.length&&m.n!==HN)startHost(HN,m.n)}else if(G)onCmd(NET.gF,m)}}
 function startHost(hn,gn){NET.gF=gn;NET.ls=0;NET.lv=-1;start(hn,gn);send({k:'start',P:gn,H:hn,s:snap()})}
-function startGuest(m){if(!Number.isInteger(m.P)||!F[m.P])return;P=m.P;initOg();UM.clear();G={t:0,gold:[],tech:[],rel:{},wt:{},op:F.map(()=>F.map(()=>0)),towns:[],u:[],pj:[],fx:[],log:[],dead:[],bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:m.s.H,ov:{},ev:[],offer:null,nid:0};applySnap(m.s);speed=1;
+function startGuest(m){resetSixStats();if(!Number.isInteger(m.P)||!F[m.P])return;P=m.P;initOg();UM.clear();G={t:0,gold:[],tech:[],rel:{},wt:{},op:F.map(()=>F.map(()=>0)),towns:[],u:[],pj:[],fx:[],log:[],dead:[],bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:m.s.H,ov:{},ev:[],offer:null,nid:0};applySnap(m.s);speed=1;
 enter('You joined the war as '+nmc(P)+'. Press B to build bases, then recruit and fight.')}
 function snap(){const g=NET.gF,r=v=>Math.round(v),s={t:+G.t.toFixed(1),pz:paused?1:0,H:G.hum,gold:G.gold.map(r),tech:G.tech.slice(),dead:G.dead.slice(),rel:G.rel,an:G.an,op:F.map((_,i)=>r(G.op[i][g])),
 T:G.towns.map(t=>[r(t.x*10),r(t.y*10),t.g,t.o,t.cap?1:0,r(t.p),r(t.cp*100),t.by===undefined?-1:t.by]),
