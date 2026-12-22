@@ -32,22 +32,6 @@ input{background:#1d2a38;color:var(--tx);border:1px solid #38506a;border-radius:
 #modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#lobby{max-width:720px;line-height:1.5}
 .code{font:700 44px ui-monospace,monospace;letter-spacing:10px;color:var(--ac);margin:6px 0}.cd.dis{opacity:.3;pointer-events:none}
 #tip{position:fixed;pointer-events:none;background:#000c;padding:3px 7px;border-radius:4px;font-size:12px;display:none}
-
-/* Homelands2 accounts / points / trophies */
-#accountDock{position:fixed;z-index:80;right:12px;top:12px;display:none;gap:8px;align-items:center}
-#accountDock button,#accountLayer button{border:1px solid #425365;background:#172330;color:#edf4fb;border-radius:7px;padding:9px 12px;font:600 13px system-ui;cursor:pointer}
-#accountDock button:hover,#accountLayer button:hover{border-color:#f5b335}
-#accountDock .accountChip{background:#111c27dd;border:1px solid #3a4b5c;border-radius:9px;padding:8px 11px;color:#fff;cursor:pointer}
-#accountLayer{position:fixed;inset:0;z-index:1000;background:rgba(3,7,12,.94);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
-#accountCard{width:min(520px,100%);max-height:94vh;overflow:auto;background:#101923;border:1px solid #344657;border-radius:16px;padding:22px;box-shadow:0 20px 70px #000a}
-#accountCard h1{font-size:24px;letter-spacing:1px;margin:0 0 5px;color:#f5b335}#accountCard h2{font-size:18px;margin:0 0 12px}
-#accountCard p{color:#9eafbf;line-height:1.5}#accountCard input{display:block;width:100%;padding:12px;margin:8px 0 12px;background:#08111a;border:1px solid #344657;border-radius:7px;color:#fff;font:14px system-ui}
-#accountCard label{display:block;color:#c5d1dc;margin-top:10px;font-size:12px}#accountCard .tabs{display:flex;gap:8px;margin:15px 0}#accountCard .tabs button.active{border-color:#f5b335;color:#f5b335}
-#accountCard .primary{background:#f5b335;color:#15191d;border-color:#f5b335;font-weight:800}#accountCard .muted{font-size:11px;color:#8192a2}#accountCard .error{color:#ff8c8c;min-height:18px;font-size:12px}
-#accountProfile{display:none}#accountProfile .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}#accountProfile .stat{background:#0a121b;border:1px solid #2c3c4b;border-radius:9px;padding:12px;text-align:center}#accountProfile .stat b{display:block;font-size:22px;color:#f5b335}#accountProfile .trophy{display:inline-block;background:#202d39;border:1px solid #4a5c6c;border-radius:7px;padding:7px 9px;margin:4px;font-size:12px}
-#ownerPanel{display:none;margin-top:14px;border-top:1px solid #344657;padding-top:14px}#ownerPanel select,#ownerPanel input{width:100%;padding:9px;background:#08111a;color:#fff;border:1px solid #344657;border-radius:6px;margin:6px 0}
-#accountNotice{font-size:11px;color:#e2bd72;background:#332915;border:1px solid #6b5427;padding:9px;border-radius:7px;margin-top:14px}
-@media(max-width:650px){#accountDock{top:auto;bottom:145px;right:8px}#accountDock .accountChip{font-size:11px;padding:6px 8px}#accountDock button{padding:7px 9px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" class="pn"></div><div id="pw" class="pn"></div><div id="toast" class="pn"></div><div id="dip" class="pn"></div><div id="lg" class="pn"></div><div id="bp" class="pn"></div><div id="mc" class="pn"></div>
@@ -61,63 +45,9 @@ input{background:#1d2a38;color:var(--tx);border:1px solid #38506a;border-radius:
 <h2>Winning land</h2><ul><li>Armies cannot enter another nation's land unless you are at war with it or allied. Units caught inside after peace is made walk home</li><li>Park soldiers or tanks beside an enemy town with no defenders to capture it, and the land around it flips</li></ul>
 <h2>Diplomacy</h2><ul><li>Declare war, ask for peace, form alliances and send gifts</li><li>Roseariea and Kempston are bound by a permanent alliance</li><li>If an ally is attacked, you choose whether to help</li><li>Name your alliances, and ask allies to join your wars</li></ul>
 <h2>Multiplayer</h2><ul><li>Host or join a room with a code to play a friend online</li></ul>
-
 </div><div id="rt"><div id="modes"></div><div id="lobby"></div><div id="cards"></div></div></div></div>
-<div id="accountDock"><div class="accountChip" onclick="openAccountProfile()"><b id="dockName">Player</b> · <span id="dockPoints">0</span> pts</div><button onclick="openAccountProfile()">Profile</button><button onclick="accountLogout()">Log out</button></div>
-<div id="accountLayer"><div id="accountCard">
-  <div id="accountAuth">
-    <h1>HOMELANDS II</h1><h2>Player accounts</h2><p>Create an account to keep a local player profile, points and trophies in this browser.</p>
-    <div class="tabs"><button id="loginTab" class="active" onclick="showAccountForm('login')">Log in</button><button id="signupTab" onclick="showAccountForm('signup')">Create account</button></div>
-    <form id="accountForm" onsubmit="submitAccountForm(event)">
-      <label>Username</label><input id="accountUsername" autocomplete="username" maxlength="20" required placeholder="Choose a username">
-      <div id="signupFields" style="display:none"><label>Email address</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-      <label>Password</label><input id="accountPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
-      <div class="error" id="accountError"></div><button class="primary" id="accountSubmit" type="submit">Log in</button>
-    </form>
-    <div id="accountNotice">Starter build: accounts and progress are stored in this browser only. They do not sync between computers yet. CY4N owner access is not securely verified until an online authentication service is connected.</div>
-  </div>
-  <div id="accountProfile">
-    <h1 id="profileName">Player</h1><p id="profileRole">Homelands II player</p>
-    <div class="statgrid"><div class="stat"><b id="profilePoints">0</b>Points</div><div class="stat"><b id="profileWins">0</b>Wins</div><div class="stat"><b id="profileGames">0</b>Games</div></div>
-    <h2>Trophies</h2><div id="profileTrophies"></div>
-    <div id="ownerPanel"><h2>CY4N owner controls</h2><p class="muted">Manage accounts saved in this browser.</p><label>Player account</label><select id="adminTarget"></select><label>Points adjustment</label><input id="adminPoints" type="number" value="100"><button onclick="adminAwardPoints()">Apply points</button><label>Trophy to award</label><select id="adminTrophy"><option value="First Steps">First Steps</option><option value="Victor">Victor</option><option value="Builder">Builder</option><option value="Conqueror">Conqueror</option><option value="Eliminator">Eliminator</option></select><button onclick="adminAwardTrophy()">Award trophy</button>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><button onclick="closeAccountProfile()">Back to game</button><button onclick="accountLogout()">Log out</button></div>
-  </div>
-</div></div>
-
 <script>(function(){const u=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];let i=0;window.PEERSRC='loading';
 function n(){if(typeof Peer!=='undefined'){window.PEERSRC='ok';return}if(i>=u.length){window.PEERSRC='failed';return}const s=document.createElement('script');s.src=u[i++];s.onload=()=>{window.PEERSRC='ok'};s.onerror=n;document.head.appendChild(s)}n()})()</script>
-<script>
-/* Local account starter. For real cross-device multiplayer accounts, replace this storage layer with server authentication. */
-const OWNER_EMAIL='harleyking190511@gmail.com', ACCOUNT_STORE='homelands2_accounts_v1', SESSION_STORE='homelands2_session_v1';
-let accountMode='login', currentAccount=null;
-var SIXS={built:0,kills:0,taken:0,reported:false};
-const readAccounts=()=>{try{return JSON.parse(localStorage.getItem(ACCOUNT_STORE)||'{}')}catch(e){return {}}};
-const writeAccounts=a=>localStorage.setItem(ACCOUNT_STORE,JSON.stringify(a));
-const cleanName=s=>String(s||'').trim().replace(/[^a-zA-Z0-9_-]/g,'').slice(0,20);
-async function passwordDigest(s){const bytes=new TextEncoder().encode(s);const hash=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function showAccountForm(mode){accountMode=mode;document.getElementById('accountAuth').style.display='';document.getElementById('accountProfile').style.display='none';document.getElementById('loginTab').classList.toggle('active',mode==='login');document.getElementById('signupTab').classList.toggle('active',mode==='signup');document.getElementById('signupFields').style.display=mode==='signup'?'':'none';document.getElementById('accountEmail').required=mode==='signup';document.getElementById('accountSubmit').textContent=mode==='signup'?'Create account':'Log in';document.getElementById('accountError').textContent='';document.getElementById('accountPassword').value='';}
-async function submitAccountForm(e){e.preventDefault();const username=cleanName(document.getElementById('accountUsername').value),key=username.toLowerCase(),password=document.getElementById('accountPassword').value,err=document.getElementById('accountError');err.textContent='';if(username.length<3){err.textContent='Username must be at least 3 characters.';return}if(password.length<6){err.textContent='Password must be at least 6 characters.';return}const accounts=readAccounts(),digest=await passwordDigest(password);
- if(accountMode==='signup'){const email=document.getElementById('accountEmail').value.trim().toLowerCase();if(!email){err.textContent='Enter an email address.';return}if(accounts[key]){err.textContent='That username is already registered.';return}const isOwner=key==='cy4n'&&email===OWNER_EMAIL;if(key==='cy4n'&&!isOwner){err.textContent='CY4N is reserved for the owner account.';return}if(email===OWNER_EMAIL&&!isOwner){err.textContent='The owner account must use the username CY4N.';return}const a={username,email,password:digest,owner:isOwner,points:0,wins:0,games:0,trophies:[],stats:{kills:0,towns:0,built:0}};accounts[key]=a;writeAccounts(accounts);loginAs(key,a);}
- else{const a=accounts[key];if(!a||a.password!==digest){err.textContent='Username or password is incorrect.';return}loginAs(key,a)}
-}
-function loginAs(key,a){currentAccount=key;localStorage.setItem(SESSION_STORE,key);document.getElementById('accountLayer').style.display='none';document.getElementById('accountDock').style.display='flex';refreshAccountDock();}
-function restoreAccount(){const key=localStorage.getItem(SESSION_STORE),a=key&&readAccounts()[key];if(a)loginAs(key,a);else{document.getElementById('accountLayer').style.display='flex';showAccountForm('login')}}
-function accountLogout(){currentAccount=null;localStorage.removeItem(SESSION_STORE);document.getElementById('accountDock').style.display='none';document.getElementById('accountLayer').style.display='flex';showAccountForm('login')}
-function refreshAccountDock(){const a=currentAccount&&readAccounts()[currentAccount];if(!a)return;document.getElementById('dockName').textContent=a.owner?'CY4N':a.username;document.getElementById('dockPoints').textContent=a.points||0}
-function openAccountProfile(){const a=currentAccount&&readAccounts()[currentAccount];if(!a)return;document.getElementById('accountLayer').style.display='flex';document.getElementById('accountAuth').style.display='none';document.getElementById('accountProfile').style.display='';document.getElementById('profileName').textContent=a.owner?'CY4N':a.username;document.getElementById('profileRole').textContent=a.owner?'Mighty Owner Account':'Homelands II player';document.getElementById('profilePoints').textContent=a.points||0;document.getElementById('profileWins').textContent=a.wins||0;document.getElementById('profileGames').textContent=a.games||0;document.getElementById('profileTrophies').innerHTML=(a.trophies||[]).length?(a.trophies||[]).map(t=>'<span class="trophy">🏆 '+escapeAccountText(t)+'</span>').join(''):'<p class="muted">No trophies yet. Play games to earn them.</p>';document.getElementById('ownerPanel').style.display=a.owner?'':'none';if(a.owner)fillAdminTargets()}
-function closeAccountProfile(){document.getElementById('accountLayer').style.display='none'}
-function escapeAccountText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function fillAdminTargets(){const sel=document.getElementById('adminTarget'),accounts=readAccounts(),old=sel.value;sel.innerHTML=Object.keys(accounts).map(k=>'<option value="'+escapeAccountText(k)+'">'+escapeAccountText(accounts[k].username)+'</option>').join('');if(accounts[old])sel.value=old}
-function adminAwardPoints(){const me=readAccounts()[currentAccount];if(!me||!me.owner)return;const accounts=readAccounts(),target=document.getElementById('adminTarget').value,delta=Number(document.getElementById('adminPoints').value);if(!accounts[target]||!Number.isFinite(delta))return;accounts[target].points=Math.max(0,(accounts[target].points||0)+Math.trunc(delta));writeAccounts(accounts);openAccountProfile();}
-function adminAwardTrophy(){const me=readAccounts()[currentAccount];if(!me||!me.owner)return;const accounts=readAccounts(),target=document.getElementById('adminTarget').value,t=document.getElementById('adminTrophy').value;if(!accounts[target])return;accounts[target].trophies=accounts[target].trophies||[];if(!accounts[target].trophies.includes(t))accounts[target].trophies.push(t);writeAccounts(accounts);openAccountProfile()}
-function addTrophy(a,t){a.trophies=a.trophies||[];if(!a.trophies.includes(t))a.trophies.push(t)}
-function sixReport(victory){if(!currentAccount||SIXS.reported)return;SIXS.reported=true;const accounts=readAccounts(),a=accounts[currentAccount];if(!a)return;a.games=(a.games||0)+1;if(victory)a.wins=(a.wins||0)+1;const kills=SIXS.kills||0,towns=SIXS.taken||0,built=SIXS.built||0;a.stats=a.stats||{kills:0,towns:0,built:0};a.stats.kills+=kills;a.stats.towns+=towns;a.stats.built+=built;a.points=(a.points||0)+(victory?150:25)+kills*2+towns*20+built*2;addTrophy(a,'First Steps');if(victory)addTrophy(a,'Victor');if(a.stats.built>=10)addTrophy(a,'Builder');if(a.stats.towns>=5)addTrophy(a,'Conqueror');if(a.stats.kills>=10)addTrophy(a,'Eliminator');writeAccounts(accounts);refreshAccountDock();}
-function sixTick(){refreshAccountDock()}
-function resetSixStats(){SIXS.built=0;SIXS.kills=0;SIXS.taken=0;SIXS.reported=false}
-window.addEventListener('load',restoreAccount);
-</script>
 <script>
 const $=i=>document.getElementById(i),cv=$('c'),X=cv.getContext('2d'),mm=$('mm'),M=mm.getContext('2d');let W,H;
 function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
@@ -159,7 +89,7 @@ const NP={"0":[[44.8,46.9],[70.0,83.3],[119.7,124.6],[116.2,146.3],[138.6,168.0]
 let og,cells;
 function ogAt(x,y){for(const k in NP)if(pip(NP[k],x,y))return +k;return -1}
 function initOg(){og=new Int8Array(GW*GH).fill(-1);cells=F.map(()=>[]);for(let k=0;k<GW*GH;k++){const o=ogAt((k%GW+.5)*CS,((k/GW|0)+.5)*CS);og[k]=o;if(o>=0)cells[o].push(k)}nIn=cells.reduce((a,c)=>a+c.length,0)}
-function start(p,g){resetSixStats();P=p;initOg();G={nid:0,bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:g===undefined?[p]:[p,g],ov:{},ev:[],lv:0,offer:null,offerR:null,bd:0,t:0,gold:F.map((_,i)=>i===5?400:150),tech:F.map((_,i)=>i===5?2:0),rel:{},wt:{},op:F.map(()=>F.map(()=>(Math.random()-.5)*40)),towns:[],u:[],pj:[],fx:[],log:[],dead:F.map(_=>0),ct:0,ec:0,at:0,ad:0,lo:-99,an:{},hc:{}};
+function start(p,g){P=p;initOg();G={nid:0,bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:g===undefined?[p]:[p,g],ov:{},ev:[],lv:0,offer:null,offerR:null,bd:0,t:0,gold:F.map((_,i)=>i===5?400:150),tech:F.map((_,i)=>i===5?2:0),rel:{},wt:{},op:F.map(()=>F.map(()=>(Math.random()-.5)*40)),towns:[],u:[],pj:[],fx:[],log:[],dead:F.map(_=>0),ct:0,ec:0,at:0,ad:0,lo:-99,an:{},hc:{}};
 F.forEach((f,i)=>{G.towns.push({x:f.x,y:f.y,g:i,o:i,cap:1,p:60,cp:0});let k=0,tr=0;while(k<(i===5?9:5)&&tr++<4000){const c=cells[i][Math.random()*cells[i].length|0],px=(c%GW+.5)*CS,py=((c/GW|0)+.5)*CS;if(G.towns.every(t=>Math.hypot(t.x-px,t.y-py)>Math.max(6,Math.min(22,Math.sqrt(cells[i].length*CS*CS/7))))){G.towns.push({x:px,y:py,g:i,o:i,p:20+Math.random()*25|0,cp:0});k++}}
 for(let n=0;n<(i===5?12:5);n++)spawn(i,i===5?[0,0,1,1,2,3][n%6]:n<3?0:n<4?1:2)});
 for(let a=0;a<7;a++)for(let b=a+1;b<7;b++)if(!isH(a)&&!isH(b)){if(Math.random()<.15){G.rel[K(a,b)]='ally';G.an[K(a,b)]=aname()}}
@@ -436,7 +366,7 @@ case'offer':if(G&&F[m.f]){let o=null;if(m.type==='peace'||m.type==='ally')o={f:m
 case'end':if(G)endMsg(safe(m.t),safe(m.s),!!m.w)}}
 else if(NET.role==='host'){if(m.k==='join'){if(LS==='hostjoined'&&!G&&Number.isInteger(m.n)&&m.n>=0&&m.n<F.length&&m.n!==HN)startHost(HN,m.n)}else if(G)onCmd(NET.gF,m)}}
 function startHost(hn,gn){NET.gF=gn;NET.ls=0;NET.lv=-1;start(hn,gn);send({k:'start',P:gn,H:hn,s:snap()})}
-function startGuest(m){resetSixStats();if(!Number.isInteger(m.P)||!F[m.P])return;P=m.P;initOg();UM.clear();G={t:0,gold:[],tech:[],rel:{},wt:{},op:F.map(()=>F.map(()=>0)),towns:[],u:[],pj:[],fx:[],log:[],dead:[],bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:m.s.H,ov:{},ev:[],offer:null,nid:0};applySnap(m.s);speed=1;
+function startGuest(m){if(!Number.isInteger(m.P)||!F[m.P])return;P=m.P;initOg();UM.clear();G={t:0,gold:[],tech:[],rel:{},wt:{},op:F.map(()=>F.map(()=>0)),towns:[],u:[],pj:[],fx:[],log:[],dead:[],bases:[],mines:[],stock:F.map(()=>[0,0,0,0,0]),tm:F.map(()=>[1,1,1,1,1]),hum:m.s.H,ov:{},ev:[],offer:null,nid:0};applySnap(m.s);speed=1;
 enter('You joined the war as '+nmc(P)+'. Press B to build bases, then recruit and fight.')}
 function snap(){const g=NET.gF,r=v=>Math.round(v),s={t:+G.t.toFixed(1),pz:paused?1:0,H:G.hum,gold:G.gold.map(r),tech:G.tech.slice(),dead:G.dead.slice(),rel:G.rel,an:G.an,op:F.map((_,i)=>r(G.op[i][g])),
 T:G.towns.map(t=>[r(t.x*10),r(t.y*10),t.g,t.o,t.cap?1:0,r(t.p),r(t.cp*100),t.by===undefined?-1:t.by]),
