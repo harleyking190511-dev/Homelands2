@@ -16,11 +16,14 @@ button:hover{background:#2a4058}button:disabled{opacity:.4;cursor:default}
 .fr{border-top:1px solid #2a3846;padding:7px 0}.fr .b{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.fr button{padding:3px 6px;font-size:12px}
 #pw{top:calc(66px + env(safe-area-inset-top,0px));left:8px;display:none;width:250px}
 .b3{background:#f5b335;color:#000;border-radius:4px;padding:1px 5px;font-size:11px;font-weight:700}
+.hb{display:block;width:100%;text-align:left;background:#16222f;color:#e8eef4;border:1px solid #38506a;border-radius:8px;padding:9px 12px;margin:6px 0;cursor:pointer;font:inherit}.hb:hover{background:#1f3347}.hb span{float:right;color:#f5b335}
+#gm{position:fixed;inset:0;z-index:1100;background:#000b;display:none;align-items:center;justify-content:center;padding:12px}
+#gmb{background:#0f1822;border:1px solid #38506a;border-radius:12px;padding:16px;width:min(460px,100%);max-height:88vh;overflow:auto;color:#cfd9e3;font:14px/1.45 system-ui,sans-serif;text-align:left}#gmb h2{color:#f5b335;margin:0 0 8px;font-size:18px}#gmb ul{margin:0;padding-left:20px}#gmb li{margin:3px 0}#gmb b{color:#fff}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
 #lg div{margin:3px 0;color:var(--mu)}
 #ov{position:fixed;inset:0;background:rgba(4,6,9,.95);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:10px 14px;overflow:auto;text-align:center}
 #ovm{display:flex;gap:22px;width:100%;max-width:1200px;align-items:flex-start}
-#ins{flex:1.25;font-size:13px;line-height:1.4;color:#cfd9e3;text-align:left;overflow:auto;max-height:calc(100vh - 80px);padding-right:6px}
+#ins{flex:1.25;font-size:14px;line-height:1.4;color:#cfd9e3;text-align:left;overflow:auto;max-height:calc(100vh - 80px);padding-right:6px}
 #ins h2{margin:10px 0 3px;color:var(--ac);font-size:15px}#ins h2:first-child{margin-top:0}#ins ul{margin:0;padding-left:20px}#ins li{margin:2px 0}#ins b{color:#fff}
 #rt{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
 #cards{display:grid;grid-template-columns:1fr;gap:10px;max-height:calc(100vh - 200px);overflow:auto;padding-right:4px}
@@ -103,7 +106,7 @@ G.rel[K(3,5)]='ally';G.an[K(3,5)]='Roseariea–Kempston Union';G.hum.forEach(h=>
 enter('You lead '+nmc(P)+'. Press B to build bases, then recruit, make friends and choose your wars.')}
 function enter(msg){terr();$('ov').style.display='none';['hud','bar','mm'].forEach(i=>$(i).style.display='flex');$('pw').style.display='block';mm.style.display='block';
 cam.min=cam.z=Math.min(W/WW,H/WH)*.9;cam.x=WW/2;cam.y=WH/2;sel=[];buildBar();toast(msg,5000);last=performance.now();requestAnimationFrame(loop)}
-function buildBar(){$('bar').innerHTML=T.map((t,i)=>`<button id="rb${i}" onclick="rec(${i})">${t.n}${i<6?' ['+(i+1)+']':''} ${t.g}g</button>`).join('')+`<button id="bb" onclick="tgb()" style="border-color:var(--ac);color:var(--ac)">Build base [B]</button><button onclick="tgm()" style="border-color:#f5c542;color:#f5c542">Money & Cash [M]</button><button onclick="upgBtn()">Weapons Lv<span id=tl>0</span> (<span id=tc></span>)</button><button onclick="sel=units(P)">Select all [A]</button><button id=db onclick="detonate()" style="border-color:#e0302c;color:#ff9a8a">Detonate [D] (0)</button><button onclick="tg('dip')">Diplomacy</button><button onclick="tg('lg')">Log</button><button onclick="spd()">Speed x<span id=sp>1</span></button><button onclick="pz()">Pause [P]</button>`}
+function buildBar(){$('bar').innerHTML=T.map((t,i)=>`<button id="rb${i}" onclick="rec(${i})">${t.n}${i<6?' ['+(i+1)+']':''} ${t.g}g</button>`).join('')+`<button id="bb" onclick="tgb()" style="border-color:var(--ac);color:var(--ac)">Build base [B]</button><button onclick="tgm()" style="border-color:#f5c542;color:#f5c542">Money & Cash [M]</button><button onclick="upgBtn()">Weapons Lv<span id=tl>0</span> (<span id=tc></span>)</button><button onclick="sel=units(P)">Select all [A]</button><button id=db onclick="detonate()" style="border-color:#e0302c;color:#ff9a8a">Detonate [D] (0)</button><button onclick="tg('dip')">Diplomacy</button><button onclick="tg('lg')">Log</button><button onclick="spd()">Speed x<span id=sp>1</span></button><button onclick="pz()">Pause [P]</button><button onclick="gmToggle()">Menu [Esc]</button>`}
 function spd(){if(NET.role==='sp')speed=speed%3+1}
 function pz(){if(NET.role!=='guest')paused=!paused}
 function tg(id){const e=$(id),o=e.style.display==='block';$('dip').style.display='none';$('lg').style.display='none';e.style.display=o?'none':'block';ui()}
@@ -488,5 +491,27 @@ function cyReset(){if(!confirm('Remove all your upgrades and nation edits?'))ret
 let cyGiven=null;function sixTick(){if(!G||cyGiven===G||!cyIsOwner()||NET.role==='guest')return;cyGiven=G;const b=CYD?+CYD.ownerBonus||0:0;if(b>0&&G.t<5){G.gold[P]+=b;note('Cy4n starting bonus: +'+b+' gold.',false)}}
 let cyClicks=[];document.addEventListener('click',e=>{if(!e.target||e.target.tagName!=='H1')return;const n=Date.now();cyClicks=cyClicks.filter(t=>n-t<3000);cyClicks.push(n);if(cyClicks.length>=5){cyClicks=[];cyOpen()}});
 if(cyIsOwner()){cyBtn.style.display='block';cyInit();cyLoad();if(typeof renderLobby==='function')try{renderLobby()}catch(e){}}
+</script>
+<script id="help">
+/* How to play pages (click a title to open it) and the Esc game menu */
+const HELP=[];(()=>{const ins=document.getElementById('ins');let cur=null;[...ins.children].forEach(el=>{if(el.tagName==='H2'){cur={t:el.textContent,h:''};HELP.push(cur)}else if(cur)cur.h+=el.outerHTML})})();
+function helpList(box,back){box.innerHTML=(back?'<button class="hb hback">← Back</button>':'')+'<h2>How to play</h2><div style="color:#8fa0b0;margin-bottom:6px">Click a title to read it.</div>'+HELP.map((s,i)=>'<button class="hb hi" data-i="'+i+'">'+s.t+' <span>›</span></button>').join('');
+const b=box.querySelector('.hback');if(b)b.onclick=back;box.querySelectorAll('.hi').forEach(x=>x.onclick=()=>helpPage(box,+x.dataset.i,back));box.scrollTop=0;box.dataset.page=''}
+function helpPage(box,i,back){const bk='<button class="hb hback">← Back</button>';box.innerHTML=bk+'<h2>'+HELP[i].t+'</h2>'+HELP[i].h+bk;box.querySelectorAll('.hback').forEach(x=>x.onclick=()=>helpList(box,back));box.scrollTop=0;box.dataset.page=i}
+helpList(document.getElementById('ins'));
+const gm=document.createElement('div');gm.id='gm';gm.innerHTML='<div id="gmb"></div>';document.body.appendChild(gm);let gmWas=false,gmView='main';
+const gmBox=()=>document.getElementById('gmb'),gmOpenNow=()=>gm.style.display==='flex';
+function gmRunning(){return typeof G!=='undefined'&&G&&G.t!==undefined&&document.getElementById('ov').style.display==='none'}
+function gmMain(){gmView='main';const b=gmBox();b.dataset.page='';b.innerHTML='<h2>Game menu</h2><button class="hb" id="gmr">Resume</button><button class="hb" id="gmh">How to play <span>›</span></button><button class="hb" id="gml" style="border-color:#e0302c;color:#ff9a8a">Return to main menu</button>';
+document.getElementById('gmr').onclick=gmToggle;document.getElementById('gmh').onclick=()=>{gmView='help';helpList(b,gmMain)};document.getElementById('gml').onclick=gmAsk}
+function gmAsk(){gmView='ask';const b=gmBox();b.innerHTML='<h2>Return to main menu?</h2><p>You will leave this game and your progress will be lost.'+(NET.role!=='sp'?' This also disconnects you from the other player.':'')+'</p><button class="hb" id="gmy" style="border-color:#e0302c;color:#ff9a8a">Yes, return to main menu</button><button class="hb" id="gmn">No, stay in the game</button>';
+document.getElementById('gmy').onclick=()=>gmLeave();document.getElementById('gmn').onclick=gmMain}
+function gmLeave(){location.reload()}
+function gmToggle(){if(gmOpenNow()){gm.style.display='none';if(NET.role==='sp')paused=gmWas;return}if(!gmRunning())return;gmWas=paused;if(NET.role==='sp')paused=true;gm.style.display='flex';gmMain()}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName||'')))return;
+const cy=document.getElementById('cy4nm');if(cy&&cy.style.display==='flex'){if(typeof cyClose==='function')cyClose();return}
+if(gmOpenNow()){if(gmView==='main')gmToggle();else gmMain();return}
+if(gmRunning()){gmToggle();return}
+const ins=document.getElementById('ins');if(document.getElementById('ov').style.display!=='none'&&ins.dataset.page)helpList(ins)});
 </script>
 </body></html>
