@@ -123,7 +123,8 @@ const im=tcx.createImageData(GW,GH),D=im.data;for(let k=0;k<GW*GH;k++){const o=o
 function spawn(f,t,h){if(G&&G.t>2&&typeof pgCnt==='function')pgCnt('built',f);const ts=towns(f);if(!ts.length)return;h=h||ts[Math.random()*ts.length|0];G.u.push({id:++G.nid,f,t:T[t].b===undefined?t:T[t].b,kd:t,x:h.x+(Math.random()-.5)*9,y:h.y+(Math.random()-.5)*9,hp:T[t].hp,mh:T[t].hp,a:Math.random()*6,cd:Math.random(),ta:0,o:null,at:null,e:null,ed:1e9})}
 const canRec=(f,t)=>G.bases.some(b=>b.f===f&&b.b>=1&&BT[b.k].u.includes(t));
 /* humans (and every HIMARS) must recruit at a finished base of the right kind; AI factions otherwise spawn from towns */
-function recruit(f,t){const c=T[t].g;if(!alive(f)||units(f).length>=100)return'army';let h=null;if(isH(f)||(T[t].b===undefined?t:T[t].b)===5){const cand=G.bases.filter(b=>b.f===f&&b.b>=1&&BT[b.k].u.includes(t));if(!cand.length)return'base';h=cand[Math.random()*cand.length|0]}if(G.gold[f]<c)return'gold';G.gold[f]-=c;spawn(f,t,h);return true}
+const AI_HIMARS_MAX=4;
+function recruit(f,t){const c=T[t].g;if(!alive(f)||units(f).length>=100)return'army';if(!isH(f)&&(T[t].b===undefined?t:T[t].b)===5&&units(f).filter(u=>u.t===5).length>=AI_HIMARS_MAX)return'himars';let h=null;if(isH(f)||(T[t].b===undefined?t:T[t].b)===5){const cand=G.bases.filter(b=>b.f===f&&b.b>=1&&BT[b.k].u.includes(t));if(!cand.length)return'base';h=cand[Math.random()*cand.length|0]}if(G.gold[f]<c)return'gold';G.gold[f]-=c;spawn(f,t,h);return true}
 const an=n=>(/^[AEIOU]/i.test(n)?'an ':'a ')+n;
 const recMsg=(r,t)=>r==='gold'?`You need ${T[t].g} gold for ${an(T[t].n)}.`:r==='army'?'Army limit reached (100 units).':`You need a finished ${BT.filter(d=>d.u.includes(t)).map(d=>d.n).join(' or ')} to recruit ${an(T[t].n)}. Press B to build one.`;
 function rec(t){if(NET.role==='guest'){send({k:'rec',t});return}const r=recruit(P,t);if(r!==true)toast(recMsg(r,t))}
@@ -247,7 +248,7 @@ function kill(f,w){if(G.dead[f])return;G.dead[f]=1;G.bases=G.bases.filter(b=>b.f
 function fin(h,t,s){G.ov[h]=1;const o=G.hum.some(x=>!G.ov[x]);if(h===P)endMsg(t,s,o);else send({k:'end',t,s,w:o?1:0,st:typeof pgStatsFor==='function'?pgStatsFor(h):null})}
 function endMsg(t,s,other){if((t==='VICTORY'||t==='DEFEAT')&&typeof sixReport==='function')sixReport(t==='VICTORY');const o=$('ov');o.style.display='flex';o.innerHTML=`<h1>${t}</h1><div>${s}</div><div>${other?'<button onclick="$(\'ov\').style.display=\'none\'">Keep watching</button> ':''}<button onclick="location.reload()">${NET.role==='sp'?'Play again':'Leave game'}</button></div>`}
 /* AI */
-function ai(f){if(!alive(f))return;const U=units(f),ts=towns(f);if(!ts.length)return;if(U.length<6+ts.length*2){const L=[0,0,0,1,1,2,3,4];if(G.bases.some(b=>b.f===f&&b.k===2&&b.b>=1))L.push(5,5);recruit(f,L[Math.random()*L.length|0])}aiBuild(f);aiMarket(f);if(G.gold[f]>200+90*G.tech[f])upg(f);
+function ai(f){if(!alive(f))return;const U=units(f),ts=towns(f);if(!ts.length)return;if(U.length<6+ts.length*2){const L=[0,0,0,1,1,2,3,4];if(G.bases.some(b=>b.f===f&&b.k===2&&b.b>=1)&&U.filter(u=>u.t===5).length<AI_HIMARS_MAX)L.push(5,5);recruit(f,L[Math.random()*L.length|0])}aiBuild(f);aiMarket(f);if(G.gold[f]>200+90*G.tech[f])upg(f);
 const foes=F.map((_,i)=>i).filter(i=>i!==f&&alive(i)&&war(f,i));
 if(!foes.length){U.forEach(u=>{if(u.t!==4&&!u.o&&Math.random()<.04){const h=ts[Math.random()*ts.length|0];u.o={x:h.x+(Math.random()-.5)*24,y:h.y+(Math.random()-.5)*24}}});return}
 let cx=0,cy=0;ts.forEach(t=>{cx+=t.x;cy+=t.y});cx/=ts.length;cy/=ts.length;let best=null,bd=1e9;
